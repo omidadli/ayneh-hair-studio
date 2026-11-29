@@ -23,7 +23,7 @@ export const EXPORT_COINS = 0;
 // Story reward (owner, Nov 2026): once per account, 100 coins for a story that shows her Ayneh
 // result with a link to the site; a vision model checks the screenshot (worker/server.js).
 export const STORY_REWARD_COINS = 100;
-export const EXPORT_KINDS = ['story', 'reels', 'tiktok', 'profile', 'clean'];                          // free images in the studio, per person
+export const EXPORT_KINDS = ['post', 'story', 'reels', 'tiktok', 'profile', 'clean'];                          // free images in the studio, per person
 export const TOPUP_STEP = CUSTOMER_IMAGE_PRICE;                 // top-ups move in whole images
 export const TOPUP_MIN = 100000;                                // toman (2 images)
 export const TOPUP_MAX = 10000000;                              // toman, one order

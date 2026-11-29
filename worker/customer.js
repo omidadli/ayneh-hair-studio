@@ -668,8 +668,8 @@ img[loading="lazy"].is-in{opacity:1}
 .signin-sheet .signin__perks{margin-top:8px}
 
 @media (min-width:900px){
- .studio{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"title proof" "tag proof" "wallet proof" "cta proof" "ai proof" "gift proof";column-gap:48px;align-items:start;align-content:start}
- .studio>.studio__title{grid-area:title;font-size:44px}.studio>.studio__tag{grid-area:tag}.studio>.wallet{grid-area:wallet}.studio>.studio__cta{grid-area:cta}.studio>.studio__ai{grid-area:ai;margin-top:4px}.studio>.studio__gift{grid-area:gift}.studio>.featured{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
+ .studio{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"title proof" "tag proof" "cta proof" "ai proof";column-gap:48px;align-items:start;align-content:start}
+ .studio>.studio__title{grid-area:title;font-size:44px}.studio>.studio__tag{grid-area:tag}.studio>.studio__cta{grid-area:cta}.studio>.studio__ai{grid-area:ai;margin-top:6px}.studio>.featured{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
  .studio>.proof{grid-area:proof;align-self:center}.proof__pair{max-width:none}.proof__img{max-height:340px}
 }
 /* While the start button is on screen the dock would repeat it (and cover it on small phones). */
@@ -799,11 +799,19 @@ body.is-studio .result-actions>:last-child:nth-child(odd){grid-column:1/-1}
 .creport p{margin:0;font-size:14.5px;line-height:1.95}
 .creport ul{margin:0;padding:0 18px 0 0;display:grid;gap:4px;font-size:13.5px;line-height:1.85}
 .creport .avoid li{color:var(--warn)}
-.studio__ai{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px 16px;border-radius:var(--r);border:1px solid #CFE3D9;background:linear-gradient(135deg,#E6F2EC,#FBF3E3);color:var(--ink);font:inherit;cursor:pointer;min-height:64px;box-shadow:0 6px 20px rgba(11,92,70,.08)}
-.studio__ai b{display:block;font-size:15px;line-height:1.6}.studio__ai small{display:block;font-size:12.5px;line-height:1.8;color:var(--ink-2)}
-.studio__ai-ico{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}.studio__ai-ico svg{width:22px;height:22px}
+.studio__ai{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:16px 18px;border-radius:var(--r-lg,22px);border:1px solid rgba(12,107,107,.22);background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(235,246,243,.78));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);color:var(--ink);font:inherit;cursor:pointer;min-height:68px;box-shadow:var(--lift);transition:transform .16s var(--ease),border-color .16s var(--ease)}
+.studio__ai:hover{border-color:var(--accent);transform:translateY(-1px)}
+.studio__ai b{display:block;font-size:15px;line-height:1.6;color:var(--ink)}.studio__ai small{display:block;font-size:12.5px;line-height:1.8;color:var(--ink-2)}
+.studio__ai-ico{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--accent-ink));color:#fff;box-shadow:0 8px 18px -6px rgba(12,107,107,.45)}.studio__ai-ico svg{width:22px;height:22px}
 .studio__ai-go{margin-inline-start:auto;color:var(--accent)}.studio__ai-go svg{width:20px;height:20px}
 .studio__ai:focus-visible{outline:3px solid #054b3c;outline-offset:3px}
+.story-top{position:sticky;top:0;z-index:45;background:linear-gradient(90deg,#083A3B,#0E5455 50%,#083A3B);color:#fff;border-bottom:1px solid rgba(214,166,92,.35);box-shadow:0 6px 20px rgba(4,24,22,.18)}
+.story-top__in{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:6px 14px;font-size:13px}
+.story-top__btn{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px 6px}
+.story-top__badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(214,166,92,.22);border:1px solid rgba(214,166,92,.55);color:#F7DCA0;font-weight:800;font-size:12px;white-space:nowrap}
+.story-top__txt{font-weight:600;color:rgba(255,255,255,.94);text-align:start}
+.story-top__go{color:#F7DCA0;font-weight:800;white-space:nowrap}
+@media (max-width:560px){.story-top__in{justify-content:space-between;font-size:12px}.story-top__badge{display:none}}
 .consult-card__free{display:inline-block;margin-top:4px;font-weight:800;color:var(--accent-ink,#0b5c46)}
 .csub{margin:6px 0 0;font-size:15px}
 .xlist{display:grid;gap:10px}
@@ -1342,6 +1350,19 @@ function renderStudioHead(){
  document.body.classList.add('is-studio');
  var head=$('#head');head.classList.add('head--studio');
  var foot=$('#foot');if(foot)foot.textContent='نتیجه یک پیش‌نمایش پیشنهادی است و اجرای دقیق آرایشگر را تضمین نمی‌کند. '+STUDIO_PRIVACY;
+ var topBan=$('#storyTopBanner');
+ if(!topBan){
+  topBan=el('div',{id:'storyTopBanner',class:'story-top'},[
+   el('div',{class:'wrap story-top__in'},[
+    el('button',{class:'story-top__btn',type:'button',onclick:openStoryReward},[
+     el('span',{class:'story-top__badge',text:'✨ هدیهٔ استوری'}),
+     el('span',{class:'story-top__txt',text:'عکست رو استوری کن، '+fa(STORY_COINS)+' سکهٔ هدیه بگیر'}),
+     el('span',{class:'story-top__go',text:'دریافت جایزه ←'})
+    ])
+   ])
+  ]);
+  head.parentNode.insertBefore(topBan,head);
+ }
  var pill=el('button',{class:'coin-pill',type:'button',onclick:openWallet,title:'کیف سکه'},[el('span',{class:'coin-pill__ico',html:COIN}),el('span',{id:'coinPill',text:'کیف سکه'})]);
  var bar=el('div',{class:'hero__bar'},[el('a',{class:'brand brand--studio',href:'/','aria-label':'آینه، صفحهٔ اصلی',html:MARK+'<span>آینه</span>'}),el('div',{class:'hero__tools'},[accountChip(),pill])]);
  var body=el('div',{class:'studio'},[
@@ -1349,10 +1370,8 @@ function renderStudioHead(){
   el('p',{class:'studio__tag',text:'مدل مو، رنگ مو، ناخن و مژه؛ قبل از اینکه بری آرایشگاه. بدون نصب، فقط با یه عکس.'}),
   el('button',{class:'studio__ai',type:'button',onclick:startConsult},[el('span',{class:'studio__ai-ico',html:ICO.spark}),el('span',{},[el('b',{text:'نمی‌دونی چی بهت میاد؟ هوش مصنوعی تحلیلت می‌کنه'}),el('small',{text:'فرم صورت، رنگ پوست و موهات رو مثل یک استایلیست بررسی می‌کنیم و بهترین مدل‌ها رو با عکس نشونت می‌دیم · اولین تحلیل رایگان'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})]),
   studioProof(),
-  el('div',{class:'wallet',id:'wallet','aria-live':'polite'},[el('div',{class:'skel',style:'height:56px;border-radius:16px'})]),
   /* One tap to the photo picker (the gesture opens it on iOS too); with a photo already in, straight to the choices. */
   el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
-  el('button',{class:'studio__ai studio__gift',type:'button',onclick:openStoryReward},[el('span',{class:'studio__ai-ico',html:ICO.instagram}),el('span',{},[el('b',{text:'عکست رو استوری کن، '+fa(STORY_COINS)+' سکهٔ هدیه بگیر'}),el('small',{text:'عکس آینه‌ات رو با لینک سایت استوری کن و اسکرین‌شاتش رو بفرست؛ هوش مصنوعی بررسی می‌کنه و سکه‌ها خودکار به کیفت اضافه می‌شه.'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})]),
   el('section',{class:'trend',id:'trend','aria-label':'ترندهای این هفته'}),
   el('section',{class:'featured',id:'featured','aria-label':'سالن‌های پیشنهادی آینه',hidden:true}),
   el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true})
@@ -1412,12 +1431,13 @@ function paintWallet(force){
 }
 function drawWallet(d){
  if(studio()&&!accountMode()&&state.step===2)setTimeout(renderDock,0);
- var w=$('#wallet'),pill=$('#coinPill');if(!w)return;
+ var w=$('#wallet'),pill=$('#coinPill');
  var free=d.free&&!giftOut?d.free.left:0,coins=d.own?d.own.coins||0:0,per=d.image_coins||25,imgs=Math.floor(coins/per);
  /* A newcomer's pill shows what she has (her gift), never an empty «۰ سکه». */
  /* Signed out, the numbers belong to no one yet: a plain promise, real numbers after sign-in. */
- if(state.pub.otp&&!state.verified){if(pill)pill.textContent='کیف سکه';w.replaceChildren(el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:'۲ عکس اول رایگانه'}),el('small',{text:'برای حساب‌های تازه؛ ثبت‌نام فقط با شمارهٔ موبایل، بدون رمز. بعدش هر عکس '+fa(per)+' سکه ('+fa(d.image_price||50000)+' تومان).'})])]));return}
+ if(state.pub.otp&&!state.verified){if(pill)pill.textContent='کیف سکه';if(w)w.replaceChildren(el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:'۲ عکس اول رایگانه'}),el('small',{text:'برای حساب‌های تازه؛ ثبت‌نام فقط با شمارهٔ موبایل، بدون رمز. بعدش هر عکس '+fa(per)+' سکه ('+fa(d.image_price||50000)+' تومان).'})])]));return}
  if(pill)pill.textContent=coins<=0&&free>0?fa(free)+' عکس هدیه':fa(coins)+' سکه';
+ if(!w)return;
  var rows=[];
  if(free>0)rows.push(el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:free>=((d.free&&d.free.per)||2)?fa(free)+' عکس اول رایگانه':fa(free)+' عکس هدیه برایت مانده'}),el('small',{text:(state.pub.otp&&!state.verified?'فقط با تأیید شمارهٔ موبایل؛ بدون رمز. ':'')+'بعدش هر عکس '+fa(per)+' سکه ('+fa(d.image_price||50000)+' تومان).'})])]));
  var main=el('div',{class:'wallet__main'},[
@@ -2314,7 +2334,7 @@ function openStoryReward(){
   .catch(function(e){status.replaceChildren(notice('warn',(e&&e.message)||'فرستادن ممکن نشد'))})
   .then(function(){send.disabled=false;send.textContent='فرستادن اسکرین‌شات دیگر';pick.value=''});
  });
- panel.append(
+ panel.append.apply(panel,[
   el('div',{class:'sheet__head'},[h('h2',fa(STORY_COINS)+' سکهٔ هدیه برای یک استوری'),el('button',{class:'sheet__x',type:'button','aria-label':'بستن',text:'×',onclick:closeSheet})]),
   el('ol',{class:'xsteps'},[
    el('li',{},[el('b',{text:'عکس نتیجه‌ات را استوری کن'}),el('span',{text:'قالب استوری را از «دانلود و قالب‌ها» بگیر یا خود عکس را بگذار.'})]),
@@ -2323,7 +2343,7 @@ function openStoryReward(){
   ]),
   state.result?el('button',{class:'btn btn--ghost btn--block',type:'button',text:'گرفتن قالب استوری',onclick:function(){closeSheet();setTimeout(openExports,200)}}):null,
   send,pick,status
- );
+ ].filter(Boolean));
  openSheet(panel);
 }
 function loadFeatured(){
@@ -2540,15 +2560,28 @@ function compress(file){
 }
 
 /* ---------- generation ---------- */
-function generate(){
+function generate(giftOk){
  var line=state.line,L=function(){return lineRef(line)},paint=function(){if(line===state.line){renderFlow();renderDock()}};
  if(L().busy)return;
  if(!canGenerate()){toast(missingReason());return}
  if(state.pub.otp&&!state.verified){
   ensureSession().then(function(){
-   if(state.verified){generate();return}
-   if(studio())openSignin(generate,state.me&&state.me.phone?'login':'signup');else openOtp(generate);
+   if(state.verified){generate(giftOk);return}
+   if(studio())openSignin(function(){generate(giftOk)},state.me&&state.me.phone?'login':'signup');else openOtp(generate);
   }).catch(function(e){toast(e.message,'error')});
+  return;
+ }
+ if(studio()&&giftOk!==true&&state.quota&&state.quota.free>0&&!giftOut){
+  var gp=el('div',{class:'sheet__panel'});
+  gp.append(
+   el('div',{class:'sheet__head'},[h('h2','۲ عکس هدیهٔ آینه'),el('button',{class:'sheet__x',type:'button','aria-label':'بستن',text:'×',onclick:closeSheet})]),
+   el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:fa(state.quota.free)+' عکس هدیه برایت باقی مانده'}),el('small',{text:'این تصویر با سهمیهٔ هدیه و کاملاً رایگان برایت ساخته می‌شود. بعد از اتمام هدیه‌ها هر تصویر ۲۵ سکه است.'})])]),
+   el('div',{class:'look__actions',style:'margin-top:14px'},[
+    el('button',{class:'btn btn--primary',type:'button',text:'تایید و ساخت تصویر',onclick:function(){closeSheet();setTimeout(function(){generate(true)},180)}}),
+    el('button',{class:'btn btn--ghost',type:'button',text:'انصراف',onclick:closeSheet})
+   ])
+  );
+  openSheet(gp);
   return;
  }
  L().busy=true;L().error='';L().result=null;L().genT0=Date.now();L().genBase=baseId();paint();

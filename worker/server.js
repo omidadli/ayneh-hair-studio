@@ -560,6 +560,7 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
   must(EXPORT_KINDS.includes(kind),'قالب معتبر نیست',400);
   const g=await one(db,"SELECT result_id FROM generations WHERE salon_id=? AND result_id=? AND state='success' AND (session_id=? OR (? IS NOT NULL AND session_id IN (SELECT id FROM sessions WHERE salon_id=? AND verified_phone=?)))",salon.id,String(b.result_id||''),s.id,s.verified_phone||null,salon.id,s.verified_phone||null);
   must(g,'این عکس پیدا نشد',404);
+  if(EXPORT_COINS<=0)return J({ok:true,paid:false,coins:0});
   const acc=await accountFor(db,env,s,visitorOf(b));
   const key=g.result_id+':'+kind;
   if(acc&&await one(db,"SELECT 1 FROM customer_ledger WHERE account_id=? AND reason='export' AND order_id=?",acc.id,key))return J({ok:true,paid:false});

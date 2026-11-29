@@ -18,9 +18,8 @@ export const CUSTOMER_FREE_IMAGES = 2;
 // (2,000 toman) is the smallest price that is still at least twice the cost (owner's rule).
 export const CONSULT_COINS = 10;  // 20,000 toman (owner's price, Nov 2026)
 export const CONSULT_FREE = 1;
-// Templates (story, reels, TikTok, profile) and the download without the Ayneh mark: 10 coins
-// each (20,000 toman), charged once per result and format; the marked download stays free.
-export const EXPORT_COINS = 10;
+// Templates (story, reels, TikTok, profile) and the download without the Ayneh mark are free.
+export const EXPORT_COINS = 0;
 // Story reward (owner, Nov 2026): once per account, 100 coins for a story that shows her Ayneh
 // result with a link to the site; a vision model checks the screenshot (worker/server.js).
 export const STORY_REWARD_COINS = 100;

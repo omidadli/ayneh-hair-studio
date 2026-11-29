@@ -639,13 +639,13 @@ test('cleanup purges stale analysis cache but keeps recent entries',async()=>{
  assert.deepEqual(keys,['fresh'],'a month-old analysis is dropped, a recent one stays');
 });
 
-test('studio exports: a known kind on her own result only; templates and the clean file are paid, the price is 10 coins',async()=>{
+test('studio exports: a known kind on her own result only; templates and the clean file are free',async()=>{
  const e=fixture();await app.fetch(new Request(origin+'/'),e);
  const s={slug:'try'},g=await guest(e,s);
  assert.equal((await call(e,'/api/s/try/export',{result_id:'x',kind:'poster'},g)).status,400);
  assert.equal((await call(e,'/api/s/try/export',{result_id:crypto.randomUUID(),kind:'story'},g)).status,404,'never someone else\'s or an unknown result');
  assert.match(customerHTML,/قالب ریلز اینستاگرام/);assert.match(customerHTML,/قالب تیک‌تاک/);assert.match(customerHTML,/تصویر پروفایل/);assert.match(customerHTML,/حذف واترمارک آینه/);
- const {EXPORT_COINS,CONSULT_COINS}=await import('../worker/customerprices.js');assert.equal(EXPORT_COINS,10);assert.equal(CONSULT_COINS,10);
+ const {EXPORT_COINS,CONSULT_COINS}=await import('../worker/customerprices.js');assert.equal(EXPORT_COINS,0);assert.equal(CONSULT_COINS,10);
 });
 
 test('story reward: a checked story screenshot gives 100 coins once; a plain photo is refused',async()=>{

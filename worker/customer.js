@@ -2141,15 +2141,12 @@ function templateBlob(id,key,clean){
  });
 }
 function storyBlob(id){return templateBlob(id,'story',false)}
-/* One sheet for every format. In the studio a template or the unmarked file costs EXPORT_COINS
-   (charged once per result and format by the server); on a salon page they are free and always
-   carry the salon's signature. */
-var EXPORT_COINS=CONSULT.export||10,exported={};
+/* One sheet for every format. Downloading any template or unmarked file is free; the
+   watermark toggle remains available in studio mode. */
+var EXPORT_COINS=CONSULT.export||0;
 function exportFile(id,key,clean,btn){
- var paidKey=id+':'+(clean&&key==='photo'?'clean':key);
- var pay=studio()&&(key!=='photo'||clean)&&!exported[paidKey]?ensureSession().then(function(){return api('export',{result_id:id,kind:key==='photo'?'clean':key,v:VISITOR})}).then(function(){exported[paidKey]=1;paintWallet(true)}):Promise.resolve();
  if(btn){btn.disabled=true}
- return pay.then(function(){return key==='photo'?(clean?fetch(media(id)).then(function(r){return r.blob()}):brandedBlob(id)):templateBlob(id,key,clean)})
+ return Promise.resolve().then(function(){return key==='photo'?(clean?fetch(media(id)).then(function(r){return r.blob()}):brandedBlob(id)):templateBlob(id,key,clean)})
  .then(function(b){
   var name=saveName(id).replace(/\.jpg$/,'-'+(key==='photo'?(clean?'clean':'photo'):TEMPLATES[key].suffix)+(clean&&key!=='photo'?'-clean':'')+'.jpg'),file=null;try{file=new File([b],name,{type:'image/jpeg'})}catch(e){}
   track('save',key+(clean?'-clean':''));
@@ -2157,7 +2154,6 @@ function exportFile(id,key,clean,btn){
   var url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000);toast('ذخیره شد')
  })
  .catch(function(e){
-  if(e&&/سکه/.test(e.message||'')){closeSheet();toast(e.message,'error');if(state.verified)openWallet();else askSignin(function(){paintWallet(true)},'login');return}
   toast((e&&e.message)||'ساخت فایل ممکن نشد؛ دوباره امتحان کن','error');
  }).then(function(){if(btn)btn.disabled=false});
 }
@@ -2165,13 +2161,12 @@ function openExports(){
  var id=state.result;if(!id)return;
  var clean=false,panel=el('div',{class:'sheet__panel xsheet'});
  function draw(){
-  var price=function(k){return studio()&&(k!=='photo'||clean)?(exported[id+':'+(k==='photo'?'clean':k)]?'پرداخت شده':fa(EXPORT_COINS)+' سکه'):'رایگان'};
-  var opt=function(k,label,dim){var b=el('button',{class:'xopt',type:'button'},[el('span',{class:'xopt__shape xopt__shape--'+k}),el('span',{class:'xopt__txt'},[el('b',{text:label}),el('small',{text:dim})]),el('span',{class:'xopt__price',text:price(k)})]);b.addEventListener('click',function(){exportFile(id,k,clean,b)});return b};
+  var opt=function(k,label,dim){var b=el('button',{class:'xopt',type:'button'},[el('span',{class:'xopt__shape xopt__shape--'+k}),el('span',{class:'xopt__txt'},[el('b',{text:label}),el('small',{text:dim})]),el('span',{class:'xopt__price',text:'رایگان'})]);b.addEventListener('click',function(){exportFile(id,k,clean,b)});return b};
   panel.replaceChildren.apply(panel,[
    el('div',{class:'sheet__head'},[h('h2','دانلود و قالب‌ها'),el('button',{class:'sheet__x',type:'button','aria-label':'بستن',text:'×',onclick:closeSheet})]),
    el('div',{class:'xlist'},[opt('photo','عکس نتیجه','اندازهٔ اصلی'),opt('story',TEMPLATES.story.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('reels',TEMPLATES.reels.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('tiktok',TEMPLATES.tiktok.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('profile',TEMPLATES.profile.short,'\u2066۱۰۸۰×۱۰۸۰\u2069')]),
-   studio()?el('button',{class:'xclean'+(clean?' is-on':''),type:'button',role:'switch','aria-checked':clean?'true':'false',onclick:function(){clean=!clean;draw()}},[el('span',{class:'xclean__sw','aria-hidden':'true'}),el('span',{},[el('b',{text:'حذف واترمارک آینه'}),el('small',{text:'هر قالب یا عکس بدون واترمارک '+fa(EXPORT_COINS)+' سکه است؛ دانلود دوبارهٔ همان فایل رایگان است.'})])]):null,
-   studio()?el('p',{class:'ccost',text:'عکس با واترمارک آینه رایگان است؛ هر قالب '+fa(EXPORT_COINS)+' سکه (۲۰٬۰۰۰ تومان).'}):el('p',{class:'ccost',text:'همهٔ قالب‌ها با امضای «'+storyOwner().name+'» آماده می‌شوند.'})
+   studio()?el('button',{class:'xclean'+(clean?' is-on':''),type:'button',role:'switch','aria-checked':clean?'true':'false',onclick:function(){clean=!clean;draw()}},[el('span',{class:'xclean__sw','aria-hidden':'true'}),el('span',{},[el('b',{text:'حذف واترمارک آینه'}),el('small',{text:'با فعال کردن این گزینه، تصویر و قالب انتخابی بدون واترمارک آینه ذخیره می‌شود.'})])]):null,
+   studio()?el('p',{class:'ccost',text:'دانلود عکس و همهٔ قالب‌ها، با واترمارک یا بدون واترمارک، رایگان است.'}):el('p',{class:'ccost',text:'همهٔ قالب‌ها با امضای «'+storyOwner().name+'» آماده می‌شوند.'})
   ].filter(Boolean));
  }
  draw();openSheet(panel);track('export_open',state.line);

@@ -1308,7 +1308,7 @@ test('step 27 material: one glass recipe for every control, one clay recipe for 
  // Nothing may repaint a control's own body: the recipe is the only place that does it.
  const controls=['.btn','.btn--login','.nav-btn','.sticky-cta','.film-tab','.ptabs__row button','.try-switch button',
   '.tryon__line','.sb-upload__btn','.sb-add','.chip','.menu-toggle','.salon-strip','.play-replay','.quote-nav','.plan__buy'];
- const stripAtRules=css=>css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@supports not \([\s\S]*?\n\}\n/g,'')
+ const stripAtRules=css=>css.replace(/\r\n/g,'\n').replace(/\/\*[\s\S]*?\*\//g,'').replace(/@supports not \([\s\S]*?\n\}\n/g,'')
    .replace(/@media \(prefers-reduced-transparency[\s\S]*?\n\}\n/g,'');
  for(const [name,css] of [['site.css',siteCSS],['copy.css',copyCSS],['studio.css',studioCSS]])
   for(const m of stripAtRules(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)){

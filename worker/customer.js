@@ -899,9 +899,20 @@ function h(tag,text,cls){return el(tag,{class:cls||'',text:text})}
 function media(id){return STUDIO_PREVIEW&&typeof id==='string'&&id.startsWith('blob:')?id:'/api/s/'+SLUG+'/media/'+id}
 function api(path,body,raw){
  if(STUDIO_PREVIEW&&path!=='public')return Promise.reject(new Error('این صفحه پیش‌نمایش است.'));
- var init={};
+ var init={},ctrl=typeof AbortController!=='undefined'?new AbortController():null,timer=null;
  if(body!==undefined){init.method='POST';init.headers=raw?{}:{'Content-Type':'application/json'};init.body=raw?body:JSON.stringify(body)}
- return fetch('/api/s/'+SLUG+'/'+path,init).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw new Error(d.error||'خطای ارتباط با سرور');return d})})
+ if(ctrl){init.signal=ctrl.signal;timer=setTimeout(function(){ctrl.abort()},raw?35000:45000)}
+ return fetch('/api/s/'+SLUG+'/'+path,init).then(function(r){
+  if(timer)clearTimeout(timer);
+  return r.json().catch(function(){return {}}).then(function(d){
+   if(!r.ok){var msg=d.error||(r.status===413?'حجم عکس بیش از حد مجاز است':'خطای ارتباط با سرور');var err=new Error(msg);err.status=r.status;throw err}
+   return d;
+  });
+ },function(e){
+  if(timer)clearTimeout(timer);
+  if(e&&e.name==='AbortError')throw new Error(raw?'زمان ارسال عکس تمام شد؛ اینترنت را بررسی کن و دوباره تلاش کن':'پاسخی از سرور نیامد؛ دوباره تلاش کن');
+  throw e;
+ });
 }
 function toast(msg,kind){
  var t=$('#toast');if(!t)return;
@@ -1593,7 +1604,7 @@ function renderFlow(){
 function flowHead(title,sub){
  return el('div',{class:'flow__head'},[h('h2',title,'flow__title'),sub?h('p',sub,'flow__sub'):null]);
 }
-function openCamera(){var cam=el('input',{type:'file',accept:'image/*',capture:'user'});cam.style.display='none';cam.addEventListener('change',function(){handleFile(cam.files&&cam.files[0],'original');cam.remove()});document.body.append(cam);cam.click()}
+function openCamera(){var old=$('#pickcam');if(old)old.remove();var cam=el('input',{type:'file',accept:'image/*',capture:'user',id:'pickcam',class:'sr-only'});cam.addEventListener('change',function(){var f=cam.files&&cam.files[0];cam.value='';cam.remove();handleFile(f,'original')});cam.addEventListener('cancel',function(){cam.remove()});document.body.append(cam);cam.click()}
 function stepPhoto(){
  var box=el('div',{class:'panel flow'});
  if(!state.original&&state.preview){
@@ -1601,13 +1612,13 @@ function stepPhoto(){
   box.append(el('div',{class:'photo'},[el('div',{class:'mirror'},[el('div',{class:'mirror__glass'},[el('img',{src:state.preview,alt:'عکس انتخابی تو'}),el('div',{class:'upl',role:'status'},[el('span',{class:'upl__scan'}),el('span',{text:'در حال بارگذاری…'}),el('span',{class:'upl__bar'},[el('i')])])])])]));
  }else if(!state.original){
   box.append(flowHead(LP().head,LP().sub));
-  var input=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp',id:'pick',class:'sr-only'});
+  var input=el('input',{type:'file',accept:'image/*',id:'pick',class:'sr-only'});
   var drop=el('label',{class:'upload',for:'pick'},[
    el('span',{class:'upload__icon',html:ICO.camera}),
    el('strong',{text:LP().drop}),
    el('span',{class:'upload__hint',text:'از گالری انتخاب کن یا عکس را روی همین قاب رها کن'})
   ]);
-  input.addEventListener('change',function(){handleFile(input.files&&input.files[0],'original')});
+  input.addEventListener('change',function(){var f=input.files&&input.files[0];input.value='';handleFile(f,'original')});
   ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('is-drag')})});
   ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('is-drag')})});
   drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];handleFile(f,'original')});
@@ -1807,13 +1818,13 @@ function stepModel(){
   if(state.style!==null&&!state.reference)box.append(pickedBar((L==='color'?'رنگ انتخابی: ':L==='nails'?'طرح انتخابی: ':'مدل انتخابی: ')+LIST[state.style][0],function(){pickLook(function(){state.style=null})}));
  }else{
   if(!state.reference||state.refTitle){
-   var input2=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp',id:'pickref',class:'sr-only'});
+   var input2=el('input',{type:'file',accept:'image/*',id:'pickref',class:'sr-only'});
    var drop2=el('label',{class:'upload upload--ref',for:'pickref'},[
     el('span',{class:'upload__icon',html:ICO.gallery}),
     el('strong',{text:{nails:'عکس طرح دلخواهت',color:'عکس رنگ موی دلخواهت'}[L]||'عکس مدل دلخواهت'}),
     el('span',{class:'upload__hint',text:LP().ref})
    ]);
-   input2.addEventListener('change',function(){state.custom='';handleFile(input2.files&&input2.files[0],'reference')});
+   input2.addEventListener('change',function(){var f=input2.files&&input2.files[0];input2.value='';state.custom='';handleFile(f,'reference')});
    box.append(input2,drop2);
   }else{
    box.append(el('div',{class:'ref-photo mirror'},[el('div',{class:'mirror__glass'},[el('img',{src:media(state.reference),alt:'عکس مرجع'})])]));
@@ -2337,13 +2348,17 @@ function renderDock(){
 function handleFile(file,kind){
  if(STUDIO_PREVIEW){toast('این صفحه برای پیش‌نمایش چیدمان است. برای امتحان روی عکس، دموی سالن ساناز را باز کنید.');return Promise.resolve()}
  if(!file){toast('عکسی انتخاب نشد');return}
- if(['image/jpeg','image/png','image/webp'].indexOf(file.type)<0){toast('فقط JPG، PNG یا WebP','error');return}
+ if(file.type&&file.type.indexOf('image/')!==0){toast('لطفاً یک فایل عکس معتبر (JPG، PNG یا WebP) انتخاب کن','error');return}
  if(state.busy){toast('صبر کن کار فعلی این بخش تمام شود');return Promise.resolve()}
  var line=state.line,L=function(){return lineRef(line)};
  state.busy=true;renderDock();
  if(kind==='original'){try{if(state.preview)URL.revokeObjectURL(state.preview);state.preview=URL.createObjectURL(file)}catch(e){state.preview=null}state.original=null;state.justUploaded=false;clearTimeout(state.advT);if(state.step!==1){state.step=1;renderSteps()}renderFlow();focusFlow()}
  return Promise.resolve().then(function(){return Promise.all([compress(file),ensureSession()])}).then(function(r){
-  return api('upload?kind='+kind,r[0],true);
+  var blob=r[0];
+  return api('upload?kind='+kind,blob,true).catch(function(e){
+   if(e&&e.status===401){state.session=false;return ensureSession().then(function(){return api('upload?kind='+kind,blob,true)})}
+   throw e;
+  });
  }).then(function(d){
   if(kind==='original'){track('photo',line);L().original=d.id;L().ratio=compress.ratio||'';L().result=null;L().fromConsult=null;L().error='';L().idem=null;L().justUploaded=true;
    /* quiet: scrollToBuild, not focusFlow, decides where we land — on «بساز» when a look is
@@ -2351,35 +2366,54 @@ function handleFile(file,kind){
    L().advT=setTimeout(function(){if(line===state.line&&L().step===1&&L().justUploaded){state.justArrived=true;go(2,true);scrollToBuild();if(wantConsult){wantConsult=false;setTimeout(openConsult,400)}}},wantConsult?300:1600)}
   else{track('look','u');L().reference=d.id;L().refTitle='';L().style=null;L().result=null;L().fromConsult=null;L().error='';if(line==='color')L().color='';if(line===state.line)setTimeout(scrollToBuild,60)}
   if(line===state.line){renderFlow();renderSteps();renderDock()}
- }).catch(function(e){if(kind==='original'&&!L().original){L().preview=null;if(line===state.line)renderFlow()}toast(e.message,'error')}).then(function(){L().busy=false;if(line===state.line)renderDock()});
+ }).catch(function(e){if(kind==='original'&&!L().original){L().preview=null;if(line===state.line)renderFlow()}toast((e&&e.message)||'ارسال عکس انجام نشد','error')}).then(function(){L().busy=false;if(line===state.line)renderDock()});
 }
 function changePhoto(){clearTimeout(state.advT);state.justUploaded=false;state.original=null;state.preview=null;state.result=null;state.fromConsult=null;renderFlow();renderSteps();renderDock()}
 function nearestRatio(r){var R=[['1:1',1],['4:5',.8],['3:4',.75],['2:3',.667],['9:16',.5625],['5:4',1.25],['4:3',1.333],['3:2',1.5],['16:9',1.778]];var best=R[0];R.forEach(function(x){if(Math.abs(Math.log(x[1]/r))<Math.abs(Math.log(best[1]/r)))best=x});return best[0]}
+function decodeImage(file){
+ function viaImg(){
+  return new Promise(function(resolve,reject){
+   var url;try{url=URL.createObjectURL(file)}catch(e){reject(new Error('خواندن فایل عکس ممکن نشد'));return}
+   var img=new Image();
+   img.onload=function(){URL.revokeObjectURL(url);resolve({src:img,w:img.naturalWidth,h:img.naturalHeight,close:function(){}})};
+   img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('این فرمت عکس پشتیبانی نمی‌شود؛ JPG، PNG یا WebP انتخاب کن'))};
+   img.src=url;
+  });
+ }
+ if(typeof createImageBitmap==='function'){
+  return createImageBitmap(file).then(function(b){
+   return {src:b,w:b.width,h:b.height,close:function(){try{b.close()}catch(e){}}};
+  }).catch(viaImg);
+ }
+ return viaImg();
+}
 function compress(file){
- return createImageBitmap(file).then(function(bitmap){
-  compress.ratio=nearestRatio(bitmap.width/bitmap.height);
-  if(bitmap.width<300||bitmap.height<300){bitmap.close();throw new Error('عکس خیلی کوچک است؛ حداقل ۳۰۰×۳۰۰ پیکسل')}
-  var canvas=document.createElement('canvas');
-  var scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
-  var attempt=0;
-  function step(){
-   canvas.width=Math.max(300,Math.round(bitmap.width*scale));
-   canvas.height=Math.max(300,Math.round(bitmap.height*scale));
-   var ctx=canvas.getContext('2d');
-   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-   if(attempt===0){
-    var data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-    var light=0,c=0;
-    for(var i=0;i<data.length;i+=160){light+=(data[i]+data[i+1]+data[i+2])/3;c++}
-    if(light/c<22){bitmap.close();throw new Error('عکس خیلی تاریک است؛ نور بهتری انتخاب کن')}
+ return decodeImage(file).then(function(img){
+  try{
+   compress.ratio=nearestRatio(img.w/img.h);
+   if(img.w<300||img.h<300){img.close();throw new Error('عکس خیلی کوچک است؛ حداقل ۳۰۰×۳۰۰ پیکسل')}
+   var probe=document.createElement('canvas');probe.width=48;probe.height=48;
+   var pctx=probe.getContext('2d');pctx.drawImage(img.src,0,0,48,48);
+   var pdata=pctx.getImageData(0,0,48,48).data,light=0,c=0;
+   for(var i=0;i<pdata.length;i+=4){light+=(pdata[i]+pdata[i+1]+pdata[i+2])/3;c++}
+   if(light/c<22){img.close();throw new Error('عکس خیلی تاریک است؛ نور بهتری انتخاب کن')}
+   var canvas=document.createElement('canvas');
+   var scale=Math.min(1,1280/Math.max(img.w,img.h));
+   var attempt=0;
+   function step(){
+    canvas.width=Math.max(300,Math.round(img.w*scale));
+    canvas.height=Math.max(300,Math.round(img.h*scale));
+    var ctx=canvas.getContext('2d');
+    ctx.drawImage(img.src,0,0,canvas.width,canvas.height);
+    var q=attempt===0?0.82:(attempt===1?0.72:0.62);
+    return new Promise(function(res){canvas.toBlob(res,'image/jpeg',q)}).then(function(blob){
+     if(!blob){img.close();throw new Error('تبدیل عکس ممکن نشد')}
+     if(blob.size<=600*1024||attempt>=4){img.close();return blob}
+     attempt++;scale*=0.75;return step();
+    });
    }
-   return new Promise(function(res){canvas.toBlob(res,'image/jpeg',attempt<2?0.85:0.75)}).then(function(blob){
-    if(!blob){bitmap.close();throw new Error('تبدیل عکس ممکن نشد')}
-    if(blob.size<=820*1024||attempt>=5){bitmap.close();return blob}
-    attempt++;scale*=0.72;return step();
-   });
-  }
-  return step();
+   return step();
+  }catch(e){img.close();throw e}
  });
 }
 

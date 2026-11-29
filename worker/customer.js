@@ -2075,8 +2075,64 @@ function saveName(id){
 // Never a lone initial: a salon without a logo is signed with its name only.
 function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.decoding='async';i.onload=function(){res(i)};i.onerror=rej;i.src=src})}
 function storyOwner(){var s=state.pub.salon||{},p=s.profile||{};return (state.pub.direct||state.pub.demo)?{name:'آینه',logo:'/landing/ayneh-logo-lg.webp',ayneh:true}:{name:s.name||'',logo:p.logo?media(p.logo):'',ayneh:false}}
-function brandFonts(){return document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 52px Estedad'),document.fonts.load('600 30px Estedad')]).catch(function(){}):Promise.resolve()}
+function brandFonts(){return document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 52px Estedad'),document.fonts.load('600 30px Estedad'),document.fonts.load('700 28px Vazirmatn'),document.fonts.load('600 24px Vazirmatn'),document.fonts.load('500 22px Vazirmatn')]).catch(function(){}):Promise.resolve()}
 function rrect(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else{g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}}
+function archRect(g,x,y,w,h,tr,br){
+ tr=Math.min(tr,w/2,h/2);br=Math.min(br,w/2,h/2);
+ g.beginPath();g.moveTo(x+tr,y);g.lineTo(x+w-tr,y);
+ g.arcTo(x+w,y,x+w,y+tr,tr);g.lineTo(x+w,y+h-br);
+ g.arcTo(x+w,y+h,x+w-br,y+h,br);g.lineTo(x+br,y+h);
+ g.arcTo(x,y+h,x,y+h-br,br);g.lineTo(x,y+tr);
+ g.arcTo(x,y,x+tr,y,tr);g.closePath();
+}
+function drawLogoBadge(g,o,logo,cx,cy,size){
+ g.save();
+ g.fillStyle='rgba(251,247,240,.96)';g.beginPath();g.arc(cx,cy,size/2,0,Math.PI*2);g.fill();
+ g.strokeStyle='rgba(214,166,92,.75)';g.lineWidth=Math.max(1.5,size*.035);g.stroke();
+ if(logo){
+  g.save();g.beginPath();g.arc(cx,cy,size/2-2,0,Math.PI*2);g.clip();
+  var pad=o.ayneh?size*.16:0,d=size-pad*2;
+  var k=o.ayneh?Math.min(d/logo.naturalWidth,d/logo.naturalHeight):Math.max(size/logo.naturalWidth,size/logo.naturalHeight);
+  g.drawImage(logo,cx-logo.naturalWidth*k/2,cy-logo.naturalHeight*k/2,logo.naturalWidth*k,logo.naturalHeight*k);
+  g.restore();
+ }
+ g.restore();
+}
+/* Glass footer card with Vazirmatn font: «ساخته شده توسط پلتفرم آینه» + ayneh-salon.site */
+function drawPlatformFooter(g,o,logo,cx,cy,w,h,compact){
+ var x=Math.round(cx-w/2),y=Math.round(cy-h/2),rad=compact?24:30;
+ g.save();
+ g.shadowColor='rgba(4,20,18,.42)';g.shadowBlur=compact?24:34;g.shadowOffsetY=compact?8:12;
+ var bg=g.createLinearGradient(x,y,x+w,y+h);
+ bg.addColorStop(0,'rgba(7,44,40,.9)');bg.addColorStop(1,'rgba(12,68,61,.84)');
+ g.fillStyle=bg;rrect(g,x,y,w,h,rad);g.fill();
+ g.shadowColor='transparent';
+ g.strokeStyle='rgba(214,166,92,.62)';g.lineWidth=compact?1.8:2.2;rrect(g,x,y,w,h,rad);g.stroke();
+ // subtle top glass highlight
+ g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1.2;
+ g.beginPath();g.moveTo(x+rad,y+1.5);g.lineTo(x+w-rad,y+1.5);g.stroke();
+ var padX=compact?22:28,lsize=compact?54:68;
+ var lcx=x+w-padX-lsize/2,lcy=y+h/2;
+ drawLogoBadge(g,o,logo,lcx,lcy,lsize);
+ var tx=x+w-padX-lsize-(compact?16:20);
+ g.direction='rtl';g.textAlign='right';g.textBaseline='middle';
+ g.fillStyle='#FFFFFF';
+ g.font='700 '+(compact?22:28)+'px Vazirmatn, sans-serif';
+ g.fillText('ساخته شده توسط پلتفرم آینه',tx,y+h/2-(compact?14:17));
+ g.direction='ltr';g.textAlign='right';
+ g.fillStyle='#F4D594';
+ g.font='600 '+(compact?19:24)+'px Vazirmatn, sans-serif';
+ g.fillText('ayneh-salon.site',tx,y+h/2+(compact?16:20));
+ if(!compact&&!o.ayneh&&o.name){
+  g.direction='rtl';g.textAlign='left';g.font='600 21px Vazirmatn, sans-serif';
+  var sn=o.name;while(g.measureText(sn).width>w*.28&&sn.length>4)sn=sn.slice(0,-2)+'…';
+  var bw=g.measureText(sn).width+28,bh=42,bx=x+padX,by=y+(h-bh)/2;
+  g.fillStyle='rgba(255,255,255,.1)';rrect(g,bx,by,bw,bh,21);g.fill();
+  g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1;rrect(g,bx,by,bw,bh,21);g.stroke();
+  g.fillStyle='rgba(255,255,255,.9)';g.textAlign='center';g.fillText(sn,bx+bw/2,y+h/2+1);
+ }
+ g.restore();
+}
 /* The signature pill. (rx,by): its right edge and bottom; u: its height. Light or dark. */
 function drawSignature(g,o,logo,rx,by,u,dark){
  var fs=Math.round(u*.44),pad=Math.round(u*.32),lh=logo?Math.round(u*.74):0,lw=logo?Math.round(lh*(o.ayneh?logo.naturalWidth/logo.naturalHeight:1)):0,gap=logo?Math.round(u*.2):0;
@@ -2107,36 +2163,66 @@ function softBackdrop(g,img,W,H){
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t,0,0,W,H);
 }
 // The templates. The result itself is never re-generated, filtered or retouched: it is drawn
-// whole (or, for the profile picture, cropped square) at its own proportions on a calm frame.
-// Safe areas keep everything clear of each app's own buttons and captions.
+// large inside Ayneh's arched mirror frame with a glass footer card for social sharing.
 var TEMPLATES={
- story:{label:'قالب استوری اینستاگرام',short:'استوری اینستاگرام',W:1080,H:1920,top:250,bottom:300,suffix:'story'},
- reels:{label:'قالب ریلز اینستاگرام',short:'ریلز اینستاگرام',W:1080,H:1920,top:220,bottom:420,side:150,suffix:'reels'},
- tiktok:{label:'قالب تیک‌تاک',short:'تیک‌تاک',W:1080,H:1920,top:260,bottom:480,side:170,suffix:'tiktok'},
+ story:{label:'قالب استوری اینستاگرام',short:'استوری اینستاگرام',W:1080,H:1920,top:155,bottom:175,side:46,suffix:'story'},
+ reels:{label:'قالب ریلز اینستاگرام',short:'ریلز اینستاگرام',W:1080,H:1920,top:155,bottom:255,side:52,suffix:'reels'},
+ tiktok:{label:'قالب تیک‌تاک',short:'تیک‌تاک',W:1080,H:1920,top:165,bottom:285,side:58,suffix:'tiktok'},
  profile:{label:'تصویر پروفایل',short:'تصویر پروفایل',W:1080,H:1080,square:true,suffix:'profile'}
 };
 var STORY_CAP={hair:'مدل موی جدید من',color:'رنگ موی جدید من',nails:'طرح ناخن جدید من',lashes:'مژهٔ جدید من'};
 function templateBlob(id,key,clean){
  var T=TEMPLATES[key],o=storyOwner(),W=T.W,H=T.H;
- return Promise.all([loadImg(media(id)),o.logo&&!clean?loadImg(o.logo).catch(function(){return null}):Promise.resolve(null),brandFonts()]).then(function(r){
+ return Promise.all([loadImg(media(id)),(!clean?loadImg(o.logo||'/landing/ayneh-logo-lg.webp').catch(function(){return null}):Promise.resolve(null)),brandFonts()]).then(function(r){
   var img=r[0],logo=r[1],iw=img.naturalWidth,ih=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  if(T.square){ // profile: a centred square, a little above the middle where the face is
-   var sq=Math.min(iw,ih),sx=(iw-sq)/2,sy=Math.max(0,Math.min(ih-sq,(ih-sq)*.3));g.drawImage(img,sx,sy,sq,sq,0,0,W,H);
-   if(!clean)drawSignature(g,o,logo,W-48,H-48,74,false);
+  if(T.square){
+   var sq=Math.min(iw,ih),sx=(iw-sq)/2,sy=Math.max(0,Math.min(ih-sq,(ih-sq)*.3));
+   g.drawImage(img,sx,sy,sq,sq,0,0,W,H);
+   if(!clean){
+    var fg=g.createLinearGradient(0,H-240,0,H);fg.addColorStop(0,'rgba(7,40,36,0)');fg.addColorStop(1,'rgba(7,40,36,.65)');
+    g.fillStyle=fg;g.fillRect(0,H-240,W,240);
+    g.save();g.strokeStyle='rgba(251,247,240,.55)';g.lineWidth=4;rrect(g,18,18,W-36,H-36,42);g.stroke();g.restore();
+    drawPlatformFooter(g,o,logo,W/2,H-78,740,92,true);
+   }
    return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.94)});
   }
   softBackdrop(g,img,W,H);
-  var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(9,40,34,.62)');gr.addColorStop(.5,'rgba(9,40,34,.28)');gr.addColorStop(1,'rgba(9,40,34,.7)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  var side=T.side||90,top=T.top+120,bottom=T.bottom+150;
-  var maxW=W-side*2,maxH=H-top-bottom,s2=Math.min(maxW/iw,maxH/ih),dw=Math.round(iw*s2),dh=Math.round(ih*s2),dx=Math.round((W-dw)/2),dy=Math.round(top+(maxH-dh)/2),rad=36,bd=10;
-  function rr(x,y,w,h,rd){rrect(g,x,y,w,h,rd)}
-  g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=54;g.shadowOffsetY=22;g.fillStyle='#FBF7F0';rr(dx-bd,dy-bd,dw+bd*2,dh+bd*2,rad+bd);g.fill();g.restore();
-  g.save();g.filter='none';rr(dx,dy,dw,dh,rad);g.clip();g.drawImage(img,dx,dy,dw,dh);g.restore();
-  g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';
-  g.font='800 58px Estedad, Vazirmatn, sans-serif';g.fillText(STORY_CAP[state.line]||STORY_CAP.hair,W/2,T.top+60);
-  g.font='600 28px Estedad, Vazirmatn, sans-serif';g.fillStyle='rgba(255,255,255,.75)';g.fillText('نمونهٔ نمایشی',W/2,dy+dh+bd+54);
-  if(!clean)drawSignature(g,o,logo,W-side,H-T.bottom,108,true);
+  var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(7,44,40,.76)');gr.addColorStop(.45,'rgba(10,64,58,.46)');gr.addColorStop(1,'rgba(5,32,29,.88)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // Subtle Ayneh honey & glass glows
+  var glow1=g.createRadialGradient(W*.85,H*.12,20,W*.85,H*.12,540);glow1.addColorStop(0,'rgba(214,166,92,.22)');glow1.addColorStop(1,'rgba(214,166,92,0)');g.fillStyle=glow1;g.fillRect(0,0,W,H);
+  var glow2=g.createRadialGradient(W*.15,H*.85,20,W*.15,H*.85,520);glow2.addColorStop(0,'rgba(255,255,255,.10)');glow2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=glow2;g.fillRect(0,0,W,H);
+  var side=T.side||52,headH=118,footH=clean?0:146;
+  var top=T.top+headH,bottom=T.bottom+footH;
+  var maxW=W-side*2,maxH=H-top-bottom,s2=Math.min(maxW/iw,maxH/ih),dw=Math.round(iw*s2),dh=Math.round(ih*s2);
+  var dx=Math.round((W-dw)/2),dy=Math.round(top+(maxH-dh)/2);
+  var topR=Math.min(Math.round(dw*.34),Math.round(dh*.30)),botR=40,bd=9;
+  // Title & sample pill above the arch
+  g.save();g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';
+  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.fillStyle='#FFFFFF';
+  g.font='800 52px Estedad, Vazirmatn, sans-serif';
+  g.fillText(STORY_CAP[state.line]||STORY_CAP.hair,W/2,T.top+46);
+  g.shadowColor='transparent';
+  g.font='600 21px Vazirmatn, sans-serif';
+  var tag='نمونهٔ نمایشی',tw=g.measureText(tag).width+34,th=36,tx=(W-tw)/2,ty=T.top+66;
+  g.fillStyle='rgba(255,255,255,.12)';rrect(g,tx,ty,tw,th,18);g.fill();
+  g.strokeStyle='rgba(214,166,92,.45)';g.lineWidth=1;rrect(g,tx,ty,tw,th,18);g.stroke();
+  g.fillStyle='rgba(255,255,255,.88)';g.textBaseline='middle';g.fillText(tag,W/2,ty+th/2+1);
+  g.restore();
+  // Ayneh arched mirror outer frame + gold rim
+  g.save();g.shadowColor='rgba(4,20,18,.52)';g.shadowBlur=56;g.shadowOffsetY=22;
+  g.fillStyle='#FBF7F0';archRect(g,dx-bd,dy-bd,dw+bd*2,dh+bd*2,topR+bd,botR+bd);g.fill();
+  g.shadowColor='transparent';
+  g.strokeStyle='rgba(214,166,92,.72)';g.lineWidth=2.5;archRect(g,dx-bd,dy-bd,dw+bd*2,dh+bd*2,topR+bd,botR+bd);g.stroke();
+  g.restore();
+  // User photo inside the arch
+  g.save();g.filter='none';archRect(g,dx,dy,dw,dh,topR,botR);g.clip();g.drawImage(img,dx,dy,dw,dh);g.restore();
+  // Glass footer card with Vazirmatn text
+  if(!clean){
+   var cardW=Math.min(W-side*2,Math.max(dw+bd*2,780));
+   var cardY=dy+dh+bd+84;
+   drawPlatformFooter(g,o,logo,W/2,cardY,cardW,114,false);
+  }
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.94)});
  });
 }

@@ -2843,7 +2843,7 @@ test('panel checklist: «دعوت همکار» shows for «پنل آرایشگا
 test('result: Instagram story keeps the result untouched and signs it with the right logo',()=>{
  const js=customerHTML;
  assert.ok(js.includes('قالب استوری اینستاگرام'),'story button on the result');
- assert.ok(js.includes("g.filter='none';rr(dx,dy,dw,dh,rad);g.clip();g.drawImage(img,dx,dy,dw,dh)"),'the result itself is drawn whole and unfiltered');
+ assert.ok(js.includes("g.filter='none';archRect(g,dx,dy,dw,dh,topR,botR);g.clip();g.drawImage(img,dx,dy,dw,dh)"),'the result itself is drawn whole and unfiltered');
  assert.match(js,/\(state\.pub\.direct\|\|state\.pub\.demo\)\?\{name:'آینه',logo:'\/landing\/ayneh-logo-lg\.webp'/,'Ayneh pages sign with Ayneh');
  assert.match(js,/logo:p\.logo\?media\(p\.logo\):''/,'salon pages sign with the salon logo');
 });

@@ -100,3 +100,18 @@ test('pay review on a closed order: matched by ref, the order flips to reviewing
   assert.equal(rev.note,'واریز کردم، تأیید نیامد');
  }finally{restore();amountMode.roundFirst=true;}
 });
+
+test('pay review on customer_pack (ayneh-salon.site): expired order flips to reviewing and sheet ships review UI',async()=>{
+ const e=fixture();
+ const {packsJS}=await import('../worker/regularpage.js');
+ assert.ok(packsJS.includes('/api/pay/review'),'coin sheet posts to /api/pay/review');
+ assert.ok(packsJS.includes("o.status==='reviewing'"),'coin sheet handles reviewing state');
+ const o=await call(e,'/api/c/order',{toman:100000,v:'a'.repeat(32)});
+ assert.equal(o.status,200,'customer_pack order opens');
+ await e.DB.prepare("UPDATE orders SET status='expired',expires_at=? WHERE id=?").bind(Date.now()-1000,o.data.id).run();
+ const r=await call(e,'/api/pay/review',{ref:o.data.ref,amount:o.data.amount,phone:'09121112233',note:'سکه'});
+ assert.equal(r.status,200);
+ assert.equal(r.data.matched,true);
+ const after=await call(e,'/api/c/order/'+o.data.id);
+ assert.equal(after.data.status,'reviewing');
+});

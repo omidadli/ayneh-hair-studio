@@ -103,6 +103,11 @@ const packsCSS = String.raw`
 .ap-step{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:20px;color:var(--ink);cursor:pointer}
 .ap-step[disabled]{opacity:.4;cursor:not-allowed}
 .ap-back{justify-self:start}
+.ap-late{display:grid;gap:10px;padding:16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line-2)}
+.ap-late h3{margin:0;font-family:var(--display);font-size:17px;color:var(--ink)}
+.ap-late p{margin:0;font-size:13.5px;line-height:1.9;color:var(--muted)}
+.ap-phone{min-height:44px;border:1px solid var(--line);border-radius:var(--r-sm);padding:0 12px;font:inherit;background:#fff;color:var(--ink);direction:ltr;text-align:start}
+.ap-late__actions{display:grid;gap:8px}
 `;
 
 // window.AynehPacks: mount(box,{referral,onCredited}), open(), out(), button(). Inside the /try
@@ -164,14 +169,41 @@ export const packsJS = String.raw`
   }
   function pay(o){
    if(o.status==='paid'){done(o.coins||o.count);return}
-   if(o.status==='expired'||o.status==='cancelled'){try{localStorage.removeItem(KEY)}catch(e){}start();return}
-   var left=el('span',{}),msg=el('p',{class:'ap-note'});
+   if(o.status==='cancelled'){try{localStorage.removeItem(KEY)}catch(e){}start();return}
+   var left=el('span',{}),msg=el('p',{class:'ap-note'}),waitTxt=el('span',{});
    var back=el('button',{class:'btn btn--ghost btn--sm ap-back',type:'button',text:'تغییر مبلغ',onclick:function(){try{localStorage.removeItem(KEY)}catch(e){}stop();start()}});
-   function show(){msg.textContent='تأیید خودکار است؛ معمولاً چند ثانیه بعد از واریز.'}
+   function show(){
+    var rev=o.status==='reviewing';
+    waitTxt.replaceChildren.apply(waitTxt,rev?['در حال بررسی پرداخت']:['در انتظار واریز · ',left]);
+    msg.textContent=rev?'پرداخت شما در حال بررسی است؛ به‌محض تأیید، سکه‌ها به کیفتان اضافه می‌شود.':'تأیید خودکار است؛ معمولاً چند ثانیه بعد از واریز.';
+   }
+   function lateView(reviewed,noteText,isErr){
+    var phoneIn=el('input',{class:'ap-phone',type:'tel',inputmode:'numeric',placeholder:'شماره تماس برای پیگیری (اختیاری)'});
+    var noteEl=el('p',{class:isErr?'notice notice--warn':'ap-note',hidden:!noteText,text:noteText||''});
+    var rvBtn=el('button',{class:'btn btn--primary btn--block btn--lg',type:'button',hidden:!!reviewed,text:'درخواست بررسی پرداخت',onclick:function(){
+     rvBtn.disabled=true;
+     api('/api/pay/review',{ref:o.ref,amount:o.amount,phone:phoneIn.value.trim(),note:fa(o.coins||o.count)+' سکه (سایت مشتری)'}).then(function(r){
+      var txt=r.matched?'درخواست بررسی ثبت شد و با این سفارش پیوند خورد؛ به‌محض تأیید، سکه‌ها به کیفتان اضافه می‌شود.':'درخواست بررسی ثبت شد؛ کد پیگیری و مبلغ برای بررسی ارسال گردید.';
+      if(r.matched){
+       api('/api/c/order/'+o.id).then(function(fresh){stop();pay(Object.assign(o,fresh))}).catch(function(){lateView(true,txt,false)});
+      }else{lateView(true,txt,false)}
+     }).catch(function(x){rvBtn.disabled=false;noteEl.className='notice notice--warn';noteEl.textContent=x.message||'درخواست ارسال نشد؛ دوباره تلاش کنید.';noteEl.hidden=false});
+    }});
+    var again=el('button',{class:'btn btn--ghost btn--block',type:'button',text:'شروع دوباره',onclick:function(){try{localStorage.removeItem(KEY)}catch(e){}stop();start()}});
+    box.replaceChildren(el('div',{class:'ap-late'},[
+     el('div',{class:'ap-paysum'},[el('span',{},[coinSVG(),document.createTextNode(fa(o.coins||o.count)+' سکه')]),el('b',{text:fa(o.amount)+' تومان'})]),
+     el('h3',{text:'مهلت پرداخت تمام شد'}),
+     el('p',{text:'هر سفارش فقط ۱۰ دقیقه اعتبار دارد. اگر هنوز واریز نکرده‌اید، از اول شروع کنید. اگر واریز کرده‌اید، درخواست بررسی بفرستید تا به‌محض تأیید، سکه‌ها اضافه شود.'}),
+     !reviewed?phoneIn:null,noteEl,
+     el('div',{class:'ap-late__actions'},[rvBtn,again]),
+     el('div',{class:'ap-row ap-row--ref'},[el('span',{text:'کد پیگیری'}),el('b',{dir:'ltr',text:o.ref})])
+    ]));
+   }
    var t=setInterval(function(){var s=Math.max(0,Math.round((o.expires_at-Date.now())/1000));left.textContent=o.status==='open'?(Math.floor(s/60)+':'+String(s%60).padStart(2,'0')):'';},1000);
-   var p=setInterval(function(){api('/api/c/order/'+o.id).then(function(r){o=Object.assign(o,r);if(r.status==='paid'){stop();done(o.coins||o.count)}else if(r.status==='expired'||r.status==='cancelled'){stop();try{localStorage.removeItem(KEY)}catch(e){}fail('مهلت این سفارش تمام شد؛ اگر واریز کرده‌اید با کد پیگیری به پشتیبانی خبر بدهید.');start(true)}else show()}).catch(function(){})},5000);
+   var p=setInterval(function(){api('/api/c/order/'+o.id).then(function(r){o=Object.assign(o,r);if(r.status==='paid'){stop();done(o.coins||o.count)}else if(r.status==='cancelled'){stop();try{localStorage.removeItem(KEY)}catch(e){}fail('این سفارش بسته شد؛ سفارش جدید باز کنید.');start(true)}else if(r.status==='expired'){clearInterval(t);clearInterval(p);lateView(false,'',false)}else show()}).catch(function(){})},5000);
    function stop(){clearInterval(t);clearInterval(p)}
    window.__apStop=stop;
+   if(o.status==='expired'){clearInterval(t);clearInterval(p);lateView(false,'',false);return}
    /* Order of a bank app: the card, then the exact amount, then wait here. Every number has its own copy button. */
    var card=o.card?o.card.replace(/\D/g,''):'';
    box.replaceChildren(el('div',{class:'ap-pay'},[
@@ -179,7 +211,7 @@ export const packsJS = String.raw`
     el('ol',{class:'ap-steps'},[
      el('li',{},[el('b',{text:'به این کارت'}),card?el('div',{class:'ap-cardrow'},[el('div',{class:'ap-card',dir:'ltr',text:card.replace(/(\d{4})(?=\d)/g,'$1 ')}),copyBtn('کپی شماره کارت',card)]):el('p',{class:'notice notice--warn',text:'پرداخت هنوز آماده نیست؛ کمی بعد دوباره سر بزنید.'}),o.card_owner?el('small',{class:'ap-note',text:'به نام '+o.card_owner+'؛ قبل از تأیید در اپ بانکت، اسم گیرنده را چک کن.'}):null]),
      el('li',{},[el('b',{text:'دقیقاً همین مبلغ را بزنید'}),el('div',{class:'ap-amount'},[el('span',{text:fa(o.amount*10)+' ریال'}),copyBtn('کپی به ریال',String(o.amount*10))]),el('div',{class:'ap-amount ap-amount--alt'},[el('span',{text:'معادل '+fa(o.amount)+' تومان'})]),o.amount%1000?el('small',{class:'ap-note',text:'مبلغ را گرد نکنید؛ همین عدد واریز شما را خودکار شناسایی می‌کند.'}):null]),
-     el('li',{},[el('b',{text:'منتظر تأیید بمانید'}),el('div',{class:'ap-wait'},[el('span',{class:'ap-spin','aria-hidden':'true'}),el('span',{},['در انتظار واریز · ',left])]),msg])
+     el('li',{},[el('b',{text:'منتظر تأیید بمانید'}),el('div',{class:'ap-wait'},[el('span',{class:'ap-spin','aria-hidden':'true'}),waitTxt]),msg])
     ]),
     el('div',{class:'ap-row ap-row--ref'},[el('span',{text:'کد پیگیری'}),el('b',{dir:'ltr',text:o.ref})]),
     back,err

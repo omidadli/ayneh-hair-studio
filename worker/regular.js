@@ -12,7 +12,7 @@
 // the owner console's emergency confirm also works), which hands 'customer_pack' to customers.js.
 import {must, uid, limited} from './domain.js';
 import {smsReady} from './sms.js';
-import {publicOrder, closeExpired, orderById, panelSalon, hashKey, ORDER_MINUTES, pickCard} from './orders.js';
+import {publicOrder, closeExpired, orderById, panelSalon, hashKey, ORDER_MINUTES, pickCard, orderKeys} from './orders.js';
 import {bizOrigin} from './hosts.js';
 import {CUSTOMER_IMAGE_PRICE, CUSTOMER_FREE_IMAGES, REFERRAL_IMAGES, IMAGE_COINS, COIN_TOMAN, TOPUP_MIN, TOPUP_MAX, TOPUP_STEP, TOPUP_PRESETS, GIFT_EVERY, coinsFor, CONSULT_COINS} from './customerprices.js';
 import {accountFor, anySession, customerBalance, directSalon, directUsed} from './customers.js';
@@ -64,7 +64,7 @@ export async function regularApi(req, env, u, path, {owner, clientIp}) {
     const acc = await accountFor(db, env, s, b.v, {create: true});
     must(acc, 'صفحه را تازه کنید و دوباره امتحان کنید.', 400);
     const now = Date.now();
-    await closeExpired(db);
+    await closeExpired(db, env);
     /* replaced_by lets a transfer already made to the replaced pack still be confirmed (orders.js confirmOrder). */
     const id = uid();
     await run(db, "UPDATE orders SET status='cancelled',replaced_by=?,updated_at=? WHERE customer_id=? AND kind='customer_pack' AND status='open'", id, now, acc.id);
@@ -77,13 +77,15 @@ export async function regularApi(req, env, u, path, {owner, clientIp}) {
       row.id, row.ref, row.plan, 'customer_pack', '', count, row.amount, '', '', acc.phone || '', '', '', 'open', row.expires_at, await hashKey(uid()), '', 0, null, acc.id, await pickCard(db), now, now);
     try {
       const {notifyOwner} = await import('./alerts.js');
-      await notifyOwner(env, {kind: 'order', level: 'good', text: 'شارژ ' + fa(count) + ' سکهٔ مشتری باز شد', detail: '💳 ' + row.ref + ' · ' + fa(row.amount / 10) + ' تومان\n⏳ ' + ORDER_MINUTES + ' دقیقه'});
+      await notifyOwner(env, {kind: 'order', level: 'good', text: 'شارژ ' + fa(count) + ' سکهٔ مشتری باز شد · ' + row.ref,
+        detail: '📞 ' + String(row.phone || '').replace(/^\+98/, '0') + '\n💳 ' + row.ref + ' · ' + fa(row.amount / 10) + ' تومان\n⏳ ' + ORDER_MINUTES + ' دقیقه',
+        markup: orderKeys(row.id)});
     } catch {}
     return J(await packView(db, env, await orderById(db, row.id), u.origin));
   }
   const pack = path.match(/^\/api\/c\/order\/([a-f0-9-]{36})$/);
   if (pack && req.method === 'GET') {
-    await closeExpired(db);
+    await closeExpired(db, env);
     const row = await orderById(db, pack[1]);
     must(row && row.kind === 'customer_pack', 'سفارش پیدا نشد.', 404);
     return J(await packView(db, env, row, u.origin));

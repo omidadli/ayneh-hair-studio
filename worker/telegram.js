@@ -7,6 +7,9 @@
 // - A customer may follow her submission through the bot and is told when the salon acts.
 // - Any photo the salon sends (outside the wizard) is published as portfolio.
 // - A mobile number typed to the bot is texted the salon's page link (Melipayamak, sms.js).
+// - The owner's order messages (alerts.js notifyOwner, markup from orders.js orderKeys) carry
+//   تأیید/رد buttons: only her chat can press them, تأیید takes two taps, and the decision lands
+//   in confirmOrder (by 'telegram', with the order's amount as proof) or a plain cancellation.
 // - Team: the manager adds staff with /team; each member links their own chat, gets a personal
 //   referral link (/link), receives only their own customers' requests and posts their own work.
 //   Requests from the salon's own customers go to the manager, who hands them to a member.
@@ -88,7 +91,7 @@ const help=(name,sms,P)=>'<b>راهنمای مدیر سالن'+(name?' — '+esc
  '<b>🖼 نمونه‌کار</b>\nعکس را همین‌جا بفرستید و زیرش (کپشن) اسم کار را بنویسید، مثلاً «بالیاژ عسلی»، «فرنچ بادامی» یا «مژه والیوم». ربات از کپشن می‌فهمد کار مو، ناخن یا مژه است و زیر هر عکس سه دکمه برای اصلاحش هست. چند عکس با هم هم می‌شود؛ همه کپشن همان آلبوم را می‌گیرند. عکس بلافاصله روی صفحهٔ سالن می‌نشیند. با فرستادن عکس تأیید می‌کنید اجازهٔ انتشارش را دارید.\n\n'+
  '<b>📲 لینک برای مشتری</b>\nشمارهٔ موبایل مشتری را بنویسید (مثلاً ۰۹۱۲۱۲۳۴۵۶۷، تا ۵ شماره با فاصله)'+(sms?' تا لینک سالن برایش پیامک شود.':'. دکمه‌هایی می‌آید که لینک را با واتساپ، تلگرام، پیامک از گوشی خودتان یا دایرکت اینستاگرام برایش بفرستید. /share همین دکمه‌ها را بدون شماره می‌دهد.')+'\n\n'+
  '<b>دستورها</b>\n/share فرستادن لینک برای مشتری با پیام‌رسان\n/team تیم سالن: افزودن و حذف آرایشگر، لینک دعوت و لینک اختصاصی هر نفر\n/link لینک اختصاصی خودتان (اگر خودتان هم کار می‌کنید)\n/setup تکمیل یا تغییر اطلاعات صفحهٔ سالن (هر سؤال «رد شو» دارد)\n/list نمونه‌کارها و حذف\n/help همین راهنما';
-const ownerHelp='<b>گزارش‌های آینه</b>\n\nاز این به بعد هشدارها همین‌جا می‌آید: سالن یا آرایشگری که ربات را وصل کرد یا نکرد، صفحه‌ای که کامل یا نیمه‌کاره ماند، درخواستی که ۲۴ ساعت بی‌جواب ماند یا گیر کرد، و خطاهای ربات. هر شب ساعت ۲۱ هم خلاصهٔ روز می‌آید.\n\n/report خلاصهٔ همین الان';
+const ownerHelp='<b>گزارش‌های آینه</b>\n\nاز این به بعد هشدارها همین‌جا می‌آید: سالن یا آرایشگری که ربات را وصل کرد یا نکرد، صفحه‌ای که کامل یا نیمه‌کاره ماند، درخواستی که ۲۴ ساعت بی‌جواب ماند یا گیر کرد، و خطاهای ربات. هر شب ساعت ۲۱ هم خلاصهٔ روز می‌آید.\n\nروی پیام‌های سفارش دو دکمه می‌بینید: «تأیید پرداخت» و «رد سفارش» — با همین‌جا سفارش را دستی تأیید یا رد کنید.\n\n/report خلاصهٔ همین الان';
 async function salonByChat(db,p,chat){return one(db,'SELECT * FROM salons WHERE '+PLATFORMS[p].col+'=?',String(chat))}
 // Who is writing: the salon's manager chat, or a team member's chat (manager wins if both).
 async function actorByChat(db,p,chat){
@@ -524,13 +527,75 @@ export function leadKeyboard(lead,p,members=[]){
  if(lead.telegram&&p==='telegram')rows.push([{text:'💬 پیام به '+lead.name.slice(0,24)+' در تلگرام',url:'https://t.me/'+lead.telegram}]);
  return {inline_keyboard:rows};
 }
+/* ---------- دکمه‌های تأیید/رد سفارش — روی هر پیام سفارش در گزارش‌های صاحب آینه (alerts.js/orders.js).
+   فقط صاحب آینه می‌زند؛ تأیید دومرحله‌ای است تا لمس اشتباه پرداختی را باز نکند. «ord:» پیش از
+   درِ «به سالنی وصل نیست» خوانده می‌شود، چون گزارش‌های صاحب لزوماً به سالنی وصل نیستند. ---------- */
+async function orderCallback(ctx, data, q) {
+  const {env, db, p} = ctx;
+  if (!await isOwnerChat(db, p, ctx.chat)) return 'فقط برای صاحب آینه';
+  const [, act, id] = data.split(':');
+  if (!['ok', 'no', 'ok2', 'no2', 'back', 'done'].includes(act) || !/^[a-f0-9-]{36}$/.test(id || '')) return 'دسترسی نامعتبر است';
+  const {confirmOrder, orderById, orderKeys} = await import('./orders.js');
+  const {resolveReviewsFor} = await import('./payreview.js');
+  const editKeys = async (inline) => {
+    if (q.message?.message_id === undefined) return;
+    try { await call(env, p, 'editMessageReplyMarkup', {chat_id: ctx.chat, message_id: q.message.message_id, reply_markup: {inline_keyboard: inline}}); } catch {}
+  };
+  const doneKeys = (label) => [[{text: label, callback_data: 'ord:done:' + id}]];
+  if (act === 'back') { await editKeys(orderKeys(id).inline_keyboard); return 'انصراف؛ هنوز تصمیمی گرفته نشده.'; }
+  if (act === 'done') return 'این سفارش قبلاً تصمیم‌گیری شده.';
+  if (act === 'ok' || act === 'no') {
+    /* پرداخت‌شده از همان لحظهٔ لمسِ اول قطعی است: نه «بله» لازم دارد نه رد شدن. */
+    let st = null;
+    try { st = (await orderById(db, id))?.status || null; } catch { return 'این سفارش پیدا نشد.'; }
+    if (st === 'paid') {
+      await editKeys(doneKeys('✔︎ پرداخت تأیید شده'));
+      return act === 'no' ? 'پرداخت قبلاً تأیید شده و قابل رد نیست.' : 'این سفارش قبلاً تأیید شده بود.';
+    }
+    const yes = act === 'ok' ? {text: '✅ بله، پرداخت تأیید شود', callback_data: 'ord:ok2:' + id}
+      : {text: '🚫 بله، رد شود', callback_data: 'ord:no2:' + id};
+    await editKeys([[yes], [{text: '↩️ انصراف', callback_data: 'ord:back:' + id}]]);
+    return act === 'ok' ? 'برای تأیید پرداخت، «بله» را بزنید.' : 'برای رد سفارش، «بله» را بزنید.';
+  }
+  let row = null;
+  try { row = await orderById(db, id); } catch { return 'این سفارش پیدا نشد.'; }
+  if (!row) return 'این سفارش پیدا نشد.';
+  if (act === 'ok2') {
+    if (row.status === 'paid') { await editKeys(doneKeys('✔︎ پرداخت تأیید شده')); return 'این سفارش قبلاً تأیید شده بود.'; }
+    let r;
+    try {
+      /* مبلغ سفارش به‌عنوان دلیل پرداخت می‌رود؛ این همان مسیر «مبلغ درست» است که سفارش
+         منقضی‌شده را هم باز می‌کند (confirmOrder، by 'telegram'). */
+      r = await confirmOrder(db, env, id, {by: 'telegram', origin: ctx.origin, amount: Math.round(Number(row.amount) / 10)});
+    } catch (e) { if (e instanceof Problem) return e.message; throw e; }
+    await resolveReviewsFor(db, id);
+    const claimed = r?.claimed !== false;
+    await editKeys(doneKeys(claimed ? '✔︎ پرداخت تأیید شد' : '✔︎ پرداخت تأیید شده'));
+    return claimed ? 'پرداخت تأیید شد و پنل باز شد.' : 'این سفارش قبلاً تأیید شده بود.';
+  }
+  if (act !== 'no2') return 'دسترسی نامعتبر است';
+  /* رد کردن: هر چیزی که پرداخت نشده لغو می‌شود؛ پرداخت‌شده قابل رد نیست. */
+  if (row.status === 'paid') { await editKeys(doneKeys('✔︎ پرداخت تأیید شده')); return 'پرداخت قبلاً تأیید شده و قابل رد نیست.'; }
+  const upd = await run(db, "UPDATE orders SET status='cancelled',updated_at=? WHERE id=? AND status<>'paid'", Date.now(), id);
+  await resolveReviewsFor(db, id);
+  if (upd.meta.changes) {
+    await editKeys(doneKeys('✖︎ سفارش رد شد'));
+    return 'سفارش رد شد؛ پرداخت خودکار برای آن دیگر تأیید نمی‌شود.';
+  }
+  const fresh = await one(db, 'SELECT status FROM orders WHERE id=?', id);
+  if (fresh?.status === 'paid') { await editKeys(doneKeys('✔︎ پرداخت تأیید شده')); return 'پرداخت تأیید شده و قابل رد نیست.'; }
+  await editKeys(doneKeys('✖︎ قبلاً رد شده'));
+  return 'این سفارش قبلاً رد شده بود.';
+}
+
 async function onCallback(ctx,q){
  const {env,db,p}=ctx,chat=String(q.message?.chat?.id||''),actor=await actorByChat(db,p,chat),salon=actor?.salon||null;ctx.chat=chat;ctx.salon=salon;ctx.staff=actor?.staff||null;
  const manager=actor?.role==='manager';ctx.role=actor?.role;
  ctx.say=(t,extra={})=>call(env,p,'sendMessage',{chat_id:chat,text:t,...extra});
  const data=String(q.data||'');let note='انجام نشد';
  try{
-  if(!salon)note='این گفتگو به سالنی وصل نیست';
+  if(data.startsWith('ord:'))note=await orderCallback(ctx,data,q);
+  else if(!salon)note='این گفتگو به سالنی وصل نیست';
   else if(data==='noop')note='ثبت شده';
   else if(data.startsWith('del:')){const id=data.slice(4);if(/^[a-f0-9-]{36}$/.test(id)){const r=manager?await run(db,'DELETE FROM portfolio WHERE id=? AND salon_id=?',id,salon.id):await run(db,'DELETE FROM portfolio WHERE id=? AND salon_id=? AND staff_id=?',id,salon.id,ctx.staff.id);note=r.meta.changes?'از صفحهٔ سالن حذف شد':'قبلاً حذف شده بود'}}
   else if(data.startsWith('pfl:')){note=await portfolioLine(ctx,data,q,manager)}

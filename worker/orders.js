@@ -8,7 +8,8 @@
 //    design/landing/build.py. The server never takes an amount from the browser.
 //  * The card number lives in app_settings ('pay_card'), set in /admin — never in the code.
 //  * The customer never sends a receipt: the webhook alone confirms a payment. The owner's
-//    «تأیید پرداخت» in /admin stays as an emergency path only; customers never see it.
+//    «تأیید پرداخت» in /admin — and the تأیید/رد buttons on every order message in her bot
+//    (orderKeys → worker/telegram.js «ord:») — stay emergency/manual paths; customers never see them.
 //  * The 10-minute window only applies while an order is waiting for money (open). A payment
 //    that lands after the window (expired order) is still confirmed by the webhook, but only
 //    when the webhook reports the amount and it equals the order's amount (proof of payment).
@@ -181,6 +182,8 @@ export function discountFor(coupon, amountToman, table) {
 }
 
 const toman = rial => Math.round(Number(rial || 0) / 10);
+/* چت صاحب موبایل داخلی می‌خواهد (+98…) نه E.164 — همان‌طور که /admin موبایل داخلی نشان می‌دهد. */
+const localPhone = p => String(p || '').replace(/^\+98/, '0');
 
 /* The checkout's first line: «پلن مدل مو · ۳ ماهه» (+ «· ۵ کاربر» on «پنل آرایشگاه»). The title
    comes from the generated plan table: a salon plan's own title, else the order's service. An
@@ -319,8 +322,27 @@ export async function rotateWebhookKey(db) {
 }
 
 /* Only an order still waiting for money expires. A legacy 'reviewing' order is never closed by the clock. */
-export async function closeExpired(db) {
-  await run(db, "UPDATE orders SET status='expired',updated_at=? WHERE status='open' AND expires_at<=?", Date.now(), Date.now());
+/* The window closes: the waiting order becomes 'expired' — the page says so, and now the owner
+   hears about it too, with تأیید/رد buttons, so money that arrived late can be decided at once.
+   env is optional (a pure state transition where no alerts exist). */
+export async function closeExpired(db, env) {
+  const now = Date.now();
+  const due = await all(db, "SELECT * FROM orders WHERE status='open' AND expires_at<=?", now);
+  if (!due.length) return;
+  await run(db, "UPDATE orders SET status='expired',updated_at=? WHERE status='open' AND expires_at<=?", now, now);
+  if (!env) return;
+  for (const row of due) {
+    if (row.kind === 'test') continue; /* the owner's own test transfer: she already knows */
+    try {
+      const {notifyOwner} = await import('./alerts.js');
+      await notifyOwner(env, {
+        kind: 'order', level: 'warn',
+        text: 'مهلت پرداخت سفارش ' + row.ref + ' تمام شد و پرداختی نرسید',
+        detail: '👤 ' + row.contact_name + '\n📞 ' + localPhone(row.phone) + '\n💳 ' + row.ref + ' · ' + toman(row.amount).toLocaleString('fa-IR') + ' تومان\n⏳ ' + ORDER_MINUTES + ' دقیقه تمام شد\nاگر پرداخت رسیده، با دکمه‌های پایین همین‌جا تأیید کنید.',
+        markup: orderKeys(row.id),
+      });
+    } catch {}
+  }
 }
 
 /* The plans before pricing v2 (essential/pro/signature, salon1/3/6, the 10-image top-up) are no
@@ -365,7 +387,7 @@ export async function createOrder(db, env, b, origin = '') {
     const prior = await priorSalon(db, tel);
     must(!prior || !seatsOf(prior), 'برای برگشت از «پنل آرایشگاه» به پلن یک‌خدمتی با پشتیبانی آینه تماس بگیرید.', 409);
   }
-  await closeExpired(db);
+  await closeExpired(db, env);
   const id = uid();
   await run(db, "UPDATE orders SET status='cancelled',replaced_by=?,updated_at=? WHERE phone=? AND kind='plan' AND status='open'", id, now, tel);
   const coupon = discountFor(String(b.coupon || ''), amount, await couponTable(db));
@@ -487,7 +509,7 @@ export async function createPurchase(db, env, b, origin = '', trialSalon = '') {
   if (prior) allowedFor(prior, q);
   else must(q.kind !== 'pack', 'بستهٔ ۵۰، ۱۰۰ و ۲۰۰ عکسی مخصوص مشترک‌هاست. اول «اشتراک ماهانه» را بخرید (می‌شود بسته را همراهش خرید).', 409);
   await needPlace(db, q, prior, b.city_code);
-  await closeExpired(db);
+  await closeExpired(db, env);
   const id = uid();
   await run(db, "UPDATE orders SET status='cancelled',replaced_by=?,updated_at=? WHERE phone=? AND kind IN ('plan','images','pack') AND status='open'", id, now, tel);
   const key = newAccessKey(), panelPass = newPanelPassword();
@@ -531,7 +553,7 @@ export async function createPanelPurchase(db, env, {order: panelOrder, salon}, b
   const member = b.staff ? await one(db, 'SELECT id,name FROM team WHERE id=? AND salon_id=? AND active=1', String(b.staff), salon.id) : null;
   if (b.staff) { must(member, 'این همکار در سالن پیدا نشد.', 404); must(q.kind !== 'plan', 'برای همکار فقط اعتبار تصویر خریده می‌شود.', 400); }
   const now = Date.now();
-  await closeExpired(db);
+  await closeExpired(db, env);
   const id = uid();
   await run(db, "UPDATE orders SET status='cancelled',replaced_by=?,updated_at=? WHERE salon_id=? AND kind IN ('plan','images','pack') AND status='open' AND COALESCE(staff_id,'')=?", id, now, salon.id, member ? member.id : '');
   const row = {
@@ -553,7 +575,7 @@ export async function createTopup(db, env, {order: panelOrder, salon}, packs, or
   const n = Number(packs);
   must(Number.isInteger(n) && n >= 1 && n <= 20, 'تعداد بستهٔ عکس معتبر نیست.');
   const now = Date.now();
-  await closeExpired(db);
+  await closeExpired(db, env);
   const id = uid();
   await run(db, "UPDATE orders SET status='cancelled',replaced_by=?,updated_at=? WHERE salon_id=? AND kind='topup' AND status='open'", id, now, salon.id);
   const row = {
@@ -575,7 +597,7 @@ export async function createTestOrder(db, env, amountToman, origin = '') {
   const t = Number(digits(String(amountToman ?? '')).replace(/[^\d]/g, ''));
   must(Number.isInteger(t) && t >= 1000 && t <= 100000000, 'مبلغ آزمایشی باید بین ۱٬۰۰۰ و ۱۰۰٬۰۰۰٬۰۰۰ تومان باشد.');
   const now = Date.now();
-  await closeExpired(db);
+  await closeExpired(db, env);
   const row = {
     id: uid(), ref: ref(), plan: 'test', kind: 'test', service: '', credits: 0, amount: t * 10,
     salon_name: 'سفارش آزمایشی', contact_name: 'مدیر', phone: '', city: '', note: 'test', status: 'open',
@@ -599,7 +621,7 @@ export async function createRenewal(db, env, {order: panelOrder, salon}, plan, o
   const amount = orderTotal(plan, users);
   must(amount > 0, 'مبلغ این پلن تعیین نشده است.', 409);
   const now = Date.now();
-  await closeExpired(db);
+  await closeExpired(db, env);
   const id = uid();
   await run(db, "UPDATE orders SET status='cancelled',replaced_by=?,updated_at=? WHERE salon_id=? AND kind='plan' AND status='open'", id, now, salon.id);
   const row = {
@@ -624,14 +646,23 @@ async function insert(db, row) {
     row.status, row.expires_at, row.access_key_hash, row.pass_hash || '', row.draft || '', row.coupon, row.discount, row.salon_id || null, row.card || '', row.created_at, row.updated_at, row.line || '', row.staff_id || null);
 }
 
+/* تأیید/رد دستی صاحب آینه روی هر پیام سفارش در ربات تلگرام/بله — «ord:» در worker/telegram.js
+   (onCallback) خوانده می‌شود. تأیید دومرحله‌ای است تا لمس اشتباه پرداختی را باز نکند. */
+export function orderKeys(id) {
+  return {inline_keyboard: [[{text: '✅ تأیید پرداخت', callback_data: 'ord:ok:' + id}, {text: '🚫 رد سفارش', callback_data: 'ord:no:' + id}]]};
+}
+
 /* The owner hears about new orders on the alert channel. The mobile is the buyer's (a salon
-   owner, Ayneh's own customer), never a salon customer's. */
+   owner, Ayneh's own customer), never a salon customer's. The buttons decide it manually. */
 async function tell(env, line, row) {
   try {
     const {notifyOwner} = await import('./alerts.js');
     await notifyOwner(env, {
-      kind: 'order', level: 'good', text: line,
-      detail: '👤 ' + row.contact_name + '\n📞 ' + row.phone + '\n💳 ' + row.ref + ' · ' + Math.round(row.amount / 10).toLocaleString('fa-IR') + ' تومان\n⏳ ' + ORDER_MINUTES + ' دقیقه',
+      /* ref در خود متن است: متنِ تکراریِ good ظرف ۶ ساعت فرستاده نمی‌شود (alerts.js) و بدون ref
+         دو سفارش هم‌شکلِ پشت‌سرهم فقط یکی‌شان به چت می‌رسید. */
+      kind: 'order', level: 'good', text: line + ' · ' + row.ref,
+      detail: '👤 ' + row.contact_name + '\n📞 ' + localPhone(row.phone) + '\n💳 ' + row.ref + ' · ' + Math.round(row.amount / 10).toLocaleString('fa-IR') + ' تومان\n⏳ ' + ORDER_MINUTES + ' دقیقه',
+      markup: orderKeys(row.id),
     });
   } catch {}
 }
@@ -649,14 +680,14 @@ export async function orderById(db, id) {
 }
 
 export async function customerOrder(db, env, id, origin = '') {
-  await closeExpired(db);
+  await closeExpired(db, env);
   const row = await orderById(db, id);
   must(row, 'سفارش پیدا نشد.', 404);
   return publicOrder(db, env, row, {origin});
 }
 
 export async function setCoupon(db, env, id, code, origin = '') {
-  await closeExpired(db);
+  await closeExpired(db, env);
   const row = await orderById(db, id);
   must(row, 'سفارش پیدا نشد.', 404);
   must(row.status === 'open' && row.kind !== 'topup', 'این سفارش دیگر قابل تغییر نیست.', 409);
@@ -685,7 +716,7 @@ export async function reopenOrder(db, id) {
    amount. A webhook for an expired order (paid after the 10 minutes) confirms only with that
    proof; the owner reopens an expired order instead of confirming it. */
 export async function confirmOrder(db, env, id, {by = 'owner', origin = '', amount} = {}) {
-  await closeExpired(db);
+  await closeExpired(db, env);
   let row = await orderById(db, id);
   must(row, 'سفارش پیدا نشد.', 404);
   const now = Date.now();
@@ -696,7 +727,9 @@ export async function confirmOrder(db, env, id, {by = 'owner', origin = '', amou
   }
   let replacedPaid = null;
   if (row.status !== 'paid') {
-    const late = (by === 'webhook' || by === 'sms') && reported !== null;
+    /* The proof-of-payment path: the owner's own تأیید in the bot counts like the site's webhook —
+       with the amount she typed (row.amount/10 from worker/telegram.js), an expired order included. */
+    const late = (by === 'webhook' || by === 'sms' || by === 'telegram') && reported !== null;
     const allowed = late ? ['open', 'reviewing', 'expired'] : ['open', 'reviewing'];
     /* A transfer to an order the same buyer replaced (a second click, a reload) may still be in
        flight: with the exact amount it is confirmed, unless an order that replaced it was paid
@@ -755,8 +788,8 @@ export async function confirmOrder(db, env, id, {by = 'owner', origin = '', amou
     const {notifyOwner} = await import('./alerts.js');
     await notifyOwner(env, {
       kind: 'order', level: 'good',
-      text: 'پرداخت ' + planName(row) + ' برای «' + salon.name + '» تأیید شد',
-      detail: '🔗 صفحه: /s/' + salon.slug + '\n👤 ' + row.contact_name + '\n💳 ' + row.ref + '\n✅ تأیید با: ' + (by === 'webhook' ? 'سایت پرداخت' : by === 'sms' ? 'اعلان/پیامک بانک (آینه‌پی)' : 'پنل مدیر'),
+      text: 'پرداخت ' + planName(row) + ' برای «' + salon.name + '» تأیید شد · ' + row.ref, /* ref: unique within the 6h dedup */
+      detail: '🔗 صفحه: /s/' + salon.slug + '\n👤 ' + row.contact_name + '\n📞 ' + localPhone(row.phone) + '\n💳 ' + row.ref + ' · ' + toman(row.amount).toLocaleString('fa-IR') + ' تومان\n✅ تأیید با: ' + (by === 'webhook' ? 'سایت پرداخت' : by === 'sms' ? 'اعلان/پیامک بانک (آینه‌پی)' : by === 'telegram' ? 'تلگرام (دستی شما)' : 'پنل مدیر'),
     });
   } catch {}
   return {order: await publicOrder(db, env, updated, {origin}), claimed: true};
@@ -783,7 +816,9 @@ async function missed(env, row, reason, level = 'warn') {
     await notifyOwner(env, {
       kind: 'order', level,
       text: 'واریز سفارش ' + (row?.ref || 'ناشناس') + (level === 'good' ? ' دیر رسید و تأیید شد' : ' خودکار تأیید نشد'),
-      detail: '⚠️ ' + reason + (row ? '\n💳 ' + row.ref + ' · ' + toman(row.amount).toLocaleString('fa-IR') + ' تومان\n👤 ' + row.contact_name : '') + '\nدر /admin بررسی کنید.',
+      detail: '⚠️ ' + reason + (row ? '\n💳 ' + row.ref + ' · ' + toman(row.amount).toLocaleString('fa-IR') + ' تومان\n👤 ' + row.contact_name + '\n📞 ' + localPhone(row.phone) : '') + '\nدر /admin یا همین‌جا با دکمه‌های پایین بررسی کنید.',
+      /* فقط برای حالت خطا دکمه می‌گیرد: حالت good همان تأیید شده است و چیزی برای تصمیم ندارد. */
+      markup: row && level !== 'good' ? orderKeys(row.id) : null,
     });
   } catch {}
 }

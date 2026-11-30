@@ -814,6 +814,7 @@ body.is-studio .result-actions>:last-child:nth-child(odd){grid-column:1/-1}
 @media (max-width:560px){.story-top__in{justify-content:space-between;font-size:12px}.story-top__badge{display:none}}
 /* ---------- studio cinematic backdrop, hero slider, storytelling & rich footer ---------- */
 body.is-studio{background:#FCF3EB}
+body.is-studio .steps{top:45px}
 .studio-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .studio-bg__layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.1s var(--ease),transform 1.4s var(--ease);filter:saturate(1.05)}
 .studio-bg__layer.is-on{opacity:1;transform:scale(1)}
@@ -1502,10 +1503,11 @@ function renderStudioHead(){
   el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
   el('section',{class:'trend',id:'trend','aria-label':'ترندهای این هفته'}),
   el('section',{class:'featured',id:'featured','aria-label':'سالن‌های پیشنهادی آینه',hidden:true}),
-  el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true}),
-  studioStorySection()
+  el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true})
  ]);
  head.replaceChildren(el('div',{class:'wrap'},[bar,body]));
+ var mainEl=$('#main'),footEl=$('#foot');
+ if(mainEl&&footEl&&!$('#studioStory')){mainEl.insertBefore(studioStorySection(),footEl)}
  drawTrend();loadTrend().then(drawTrend);loadSaves().then(drawTrend);loadFeatured();
  paintWallet(false);watchCta();
  /* Signed in on this browser before? Ask once, so her name and gift line are right from the start. */
@@ -1532,7 +1534,7 @@ function drawTrend(){
  /* One service at a time: the same one as the service tabs right below. */
  box.replaceChildren(el('div',{class:'album__head'},[el('h2',{html:'<span class="trend__ico">'+ICO.fire+'</span>ترند '+LINE_WORDS[L]}),el('span',{text:'۷ مدل پرطرفدار'})]),
   el('div',{class:'trend__strip'},items.map(function(it){var key=it.line+':'+it.i;
-   var b=el('button',{class:'trend__item',type:'button','aria-label':it.name+' · '+LINES.label[it.line],onclick:function(){openTrend(it)}},[el('img',{src:it.img,alt:'',loading:'lazy',decoding:'async'}),el('span',{class:'trend__name',text:it.name})]);
+   var b=el('button',{class:'trend__item',type:'button','aria-label':it.name+' · '+LINES.label[it.line],onclick:function(){openTrend(it)}},[el('img',{src:it.img,alt:'',loading:'eager',decoding:'async'}),el('span',{class:'trend__name',text:it.name})]);
    var w=el('div',{class:'trend__wrap'},[b,reactBtns(key)]);b.querySelector('img').addEventListener('error',function(){w.remove()});return w})));
 }
 function openTrend(it){
@@ -1543,6 +1545,7 @@ function openTrend(it){
  else{go(1);renderFlow();focusFlow();toast('عکست را بگذار تا «'+it.name+'» را روی خودت ببینی')}
 }
 /* Hero interactive slider with a dedicated slide & before/after comparison per service */
+var PROOF={hair:['style','مدل مو'],color:['color','رنگ مو'],nails:['nails','ناخن'],lashes:['lashes','مژه']};
 var PROOF_SLIDES=[
  {line:'hair',file:'style',label:'مدل مو',title:'کوتاهی و مدل موی جدید روی چهرهٔ خودت',sub:'فرم صورت و موهات را قبل از قیچی ببین'},
  {line:'color',file:'color',label:'رنگ مو',title:'تست رنگ و بالیاژ بدون آسیب به مو',sub:'از اسپرسو و چری‌کولا تا بلوند عسلی'},

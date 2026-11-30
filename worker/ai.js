@@ -13,7 +13,7 @@ const FALLBACK_MODEL='nano-banana-2';
 /* KIE's chat models (docs.kie.ai/market/gemini): tried in order until one answers; the one that
    worked is remembered for this worker instance. Images go by a provider-hosted URL (KIE's file
    upload), since the chat endpoints document URL input only. */
-const VISION_MODELS=['gemini-3-8-flash-openai','gemini-3-6-flash-openai','gemini-3-1-pro'];
+const VISION_MODELS=['gemini-3-8-flash-openai','gemini-3-6-flash-openai','gemini-3-1-pro','gemini-2.5-flash'];
 const visionUrls=m=>['https://api.kie.ai/'+m+'/v1/chat/completions'];
 let visionPick=null;
 
@@ -69,7 +69,7 @@ export async function visionJSON(env,db,{cacheKey,system,user,image,tryLimit,okL
  let d=null,detail='';
  try{
   for(const c of order){
-   const res=await fetch(c.u,{method:'POST',headers:{Authorization:'Bearer '+env.KIE_API_KEY,'Content-Type':'application/json'},signal:AbortSignal.timeout(40000),body:body(c.m)});
+   const res=await fetch(c.u,{method:'POST',headers:{Authorization:'Bearer '+env.KIE_API_KEY,'Content-Type':'application/json'},signal:AbortSignal.timeout(22000),body:body(c.m)});
    const j=await res.json().catch(()=>null);
    const ok=res.ok&&j&&(!j.code||j.code===200)&&j.choices&&j.choices[0];
    if(ok){d=j;visionPick=c;break}

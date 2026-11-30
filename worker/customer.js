@@ -668,10 +668,16 @@ img[loading="lazy"].is-in{opacity:1}
 .signin-sheet .signin__perks{margin-top:8px}
 
 @media (min-width:900px){
- .studio{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"title proof" "tag proof" "cta proof" "ai proof";column-gap:48px;align-items:start;align-content:start}
- .studio>.studio__title{grid-area:title;font-size:44px}.studio>.studio__tag{grid-area:tag}.studio>.studio__cta{grid-area:cta}.studio>.studio__ai{grid-area:ai;margin-top:6px}.studio>.featured,.studio>.studio-story{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
+ .studio{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"copy proof";column-gap:44px;align-items:center}
+ .studio__copy{grid-area:copy;display:grid;gap:16px;align-content:center;justify-items:start}
+ .studio__copy .studio__title{font-size:clamp(30px,3.4vw,42px);line-height:1.3;margin:0}
+ .studio__copy .studio__tag{font-size:15.5px;line-height:1.85;color:var(--ink-2);max-width:44ch;margin:0}
+ .studio__copy .studio__cta{margin-top:4px}
+ .studio__copy .studio__ai{margin-top:4px;width:100%}
+ .studio>.featured,.studio>.studio-story{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
  .studio>.hero-slider,.studio>.proof{grid-area:proof;align-self:center}.proof__pair{max-width:none}.proof__img{max-height:340px}
 }
+.studio__copy{display:grid;gap:14px;align-content:start}
 /* While the start button is on screen the dock would repeat it (and cover it on small phones). */
 body.cta-on-screen #dock{transform:translateY(130%);opacity:0;pointer-events:none}
 #dock{transition:transform .25s var(--ease,ease),opacity .2s}
@@ -818,7 +824,7 @@ body.is-studio .steps{top:45px}
 .studio-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .studio-bg__layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.1s var(--ease),transform 1.4s var(--ease);filter:saturate(1.05)}
 .studio-bg__layer.is-on{opacity:1;transform:scale(1)}
-.studio-bg__veil{position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 35%,rgba(252,243,235,.82) 0%,rgba(252,243,235,.90) 68%,rgba(232,237,235,.94) 100%),linear-gradient(180deg,rgba(252,243,235,.68) 0%,rgba(252,243,235,.84) 45%,rgba(232,237,235,.94) 100%)}
+.studio-bg__veil{position:absolute;inset:0;background:radial-gradient(ellipse 80% 65% at 50% 35%,rgba(252,243,235,.42) 0%,rgba(252,243,235,.58) 65%,rgba(232,237,235,.72) 100%),linear-gradient(180deg,rgba(252,243,235,.32) 0%,rgba(252,243,235,.50) 50%,rgba(232,237,235,.72) 100%)}
 .hero-slider{display:grid;gap:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:var(--r-lg,26px);padding:14px;box-shadow:var(--lift);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .hs-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .hs-tab{min-height:38px;padding:4px 6px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.72);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .16s var(--ease)}
@@ -1495,12 +1501,14 @@ function renderStudioHead(){
  var pill=el('button',{class:'coin-pill',type:'button',onclick:openWallet,title:'کیف سکه'},[el('span',{class:'coin-pill__ico',html:COIN}),el('span',{id:'coinPill',text:'کیف سکه'})]);
  var bar=el('div',{class:'hero__bar'},[el('a',{class:'brand brand--studio',href:'/','aria-label':'آینه، صفحهٔ اصلی',html:MARK+'<span>آینه</span>'}),el('div',{class:'hero__tools'},[accountChip(),pill])]);
  var body=el('div',{class:'studio'},[
-  el('h1',{class:'studio__title',text:'روی عکس خودت ببین چی بهت میاد'}),
-  el('p',{class:'studio__tag',text:'مدل مو، رنگ مو، ناخن و مژه؛ قبل از اینکه بری آرایشگاه. بدون نصب، فقط با یه عکس.'}),
-  el('button',{class:'studio__ai',type:'button',onclick:startConsult},[el('span',{class:'studio__ai-ico',html:ICO.spark}),el('span',{},[el('b',{text:'نمی‌دونی چی بهت میاد؟ هوش مصنوعی تحلیلت می‌کنه'}),el('small',{text:'فرم صورت، رنگ پوست و موهات رو مثل یک استایلیست بررسی می‌کنیم و بهترین مدل‌ها رو با عکس نشونت می‌دیم · اولین تحلیل رایگان'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})]),
+  el('div',{class:'studio__copy'},[
+   el('h1',{class:'studio__title',text:'روی عکس خودت ببین چی بهت میاد'}),
+   el('p',{class:'studio__tag',text:'مدل مو، رنگ مو، ناخن و مژه؛ قبل از اینکه بری آرایشگاه. بدون نصب، فقط با یه عکس.'}),
+   /* One tap to the photo picker (the gesture opens it on iOS too); with a photo already in, straight to the choices. */
+   el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
+   el('button',{class:'studio__ai',type:'button',onclick:startConsult},[el('span',{class:'studio__ai-ico',html:ICO.spark}),el('span',{},[el('b',{text:'نمی‌دونی چی بهت میاد؟ هوش مصنوعی تحلیلت می‌کنه'}),el('small',{text:'فرم صورت، رنگ پوست و موهات رو مثل یک استایلیست بررسی می‌کنیم و بهترین مدل‌ها رو با عکس نشونت می‌دیم · اولین تحلیل رایگان'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})])
+  ]),
   studioProof(),
-  /* One tap to the photo picker (the gesture opens it on iOS too); with a photo already in, straight to the choices. */
-  el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
   el('section',{class:'trend',id:'trend','aria-label':'ترندهای این هفته'}),
   el('section',{class:'featured',id:'featured','aria-label':'سالن‌های پیشنهادی آینه',hidden:true}),
   el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true})

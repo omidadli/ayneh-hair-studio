@@ -37,6 +37,18 @@ public class SmsReceiver extends BroadcastReceiver {
                 any = true;
             }
         }
-        if (any) Sender.schedule(context);
+        if (any) {
+            final PendingResult res = goAsync();
+            final Context app = context.getApplicationContext();
+            new Thread(() -> {
+                try {
+                    if (Sender.flush(app)) Sender.schedule(app);
+                } catch (Exception ex) {
+                    Sender.schedule(app);
+                } finally {
+                    res.finish();
+                }
+            }).start();
+        }
     }
 }

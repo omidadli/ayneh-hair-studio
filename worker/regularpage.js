@@ -200,7 +200,7 @@ export const packsJS = String.raw`
     ]));
    }
    var t=setInterval(function(){var s=Math.max(0,Math.round((o.expires_at-Date.now())/1000));left.textContent=o.status==='open'?(Math.floor(s/60)+':'+String(s%60).padStart(2,'0')):'';},1000);
-   var p=setInterval(function(){api('/api/c/order/'+o.id).then(function(r){o=Object.assign(o,r);if(r.status==='paid'){stop();done(o.coins||o.count)}else if(r.status==='cancelled'){stop();try{localStorage.removeItem(KEY)}catch(e){}fail('این سفارش بسته شد؛ سفارش جدید باز کنید.');start(true)}else if(r.status==='expired'){clearInterval(t);clearInterval(p);lateView(false,'',false)}else show()}).catch(function(){})},5000);
+   var p=setInterval(function(){api('/api/c/order/'+o.id).then(function(r){o=Object.assign(o,r);if(r.status==='paid'){stop();done(o.coins||o.count)}else if(r.status==='cancelled'){stop();try{localStorage.removeItem(KEY)}catch(e){}fail('این سفارش بسته شد؛ سفارش جدید باز کنید.');start(true)}else if(r.status==='expired'){clearInterval(t);clearInterval(p);lateView(false,'',false)}else show()}).catch(function(){})},2500);
    function stop(){clearInterval(t);clearInterval(p)}
    window.__apStop=stop;
    if(o.status==='expired'){clearInterval(t);clearInterval(p);lateView(false,'',false);return}

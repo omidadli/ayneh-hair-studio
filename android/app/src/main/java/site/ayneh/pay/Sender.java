@@ -31,6 +31,18 @@ final class Sender {
         js.schedule(job);
     }
 
+    /** Sends queued deposits immediately on a background thread; falls back to SendJob if offline/failed. */
+    static void sendNow(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            try {
+                if (flush(app)) schedule(app);
+            } catch (Exception ex) {
+                schedule(app);
+            }
+        }).start();
+    }
+
     /** Returns true when something is still waiting and the job should run again. */
     static boolean flush(Context c) {
         synchronized (LOCK) {

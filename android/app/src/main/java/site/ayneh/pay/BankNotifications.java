@@ -72,7 +72,7 @@ public class BankNotifications extends NotificationListenerService {
            site (it holds no digits followed by «ریال», so the amount reading is unchanged). */
         long at = sbn.getPostTime();
         Store.add(this, text + "\n⏱" + at, at);
-        Sender.schedule(this);
+        Sender.sendNow(this);
     }
 
     /* Some phones (Xiaomi) drop the listener in the background: ask Android to reconnect it. */

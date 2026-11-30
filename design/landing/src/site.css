@@ -36,10 +36,10 @@
   /* emerald glass: every primary action. Deep enough that its white label holds
      4.5:1 on the cream ground AND on a white card, measured at the brightest point
      of the top gloss and the sheen, which is where the label actually sits. */
-  --glass-bg-p:rgba(4,54,42,.86);
-  --glass-top-p:rgba(255,255,255,.1);
-  --glass-edge-p:rgba(255,255,255,.42);
-  --glass-sheen-p:linear-gradient(105deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.06) 100%);
+  --glass-bg-p:rgba(6,82,63,.90);
+  --glass-top-p:rgba(255,255,255,.08);
+  --glass-edge-p:rgba(255,255,255,.46);
+  --glass-sheen-p:linear-gradient(105deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.10) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.05) 100%);
   --glass-lift-p:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(3,45,36,.3);
   --glass-shadow-p:0 8px 20px rgba(6,143,108,.26);
   --glass-shadow-hp:0 12px 26px rgba(6,143,108,.34);

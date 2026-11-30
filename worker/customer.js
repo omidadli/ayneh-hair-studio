@@ -262,8 +262,8 @@ a.hchip,button.hchip{cursor:pointer}a.hchip:hover,button.hchip:hover{border-colo
   --glass-blur:blur(14px) saturate(160%);
   --glass-bg-l:rgba(255,255,255,.55);--glass-top-l:rgba(255,255,255,.34);--glass-edge-l:rgba(255,255,255,.78);
   --glass-sheen-l:linear-gradient(105deg,rgba(255,255,255,0) 6%,rgba(255,255,255,.55) 30%,rgba(255,255,255,0) 56%,rgba(255,255,255,.22) 100%);
-  --glass-bg-p:rgba(4,54,42,.86);--glass-top-p:rgba(255,255,255,.1);--glass-edge-p:rgba(255,255,255,.42);
-  --glass-sheen-p:linear-gradient(105deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.06) 100%);
+  --glass-bg-p:rgba(6,82,63,.90);--glass-top-p:rgba(255,255,255,.08);--glass-edge-p:rgba(255,255,255,.46);
+  --glass-sheen-p:linear-gradient(105deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.10) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.05) 100%);
 }
 .btn,.chip,.linesw__btn,.share__opt,.base__opt,.icon-btn,button.hchip,a.hchip{
   --glass-bg:var(--glass-bg-l);--glass-top:var(--glass-top-l);--glass-edge:var(--glass-edge-l);--glass-sheen:var(--glass-sheen-l);
@@ -281,8 +281,8 @@ a.hchip,button.hchip{cursor:pointer}a.hchip:hover,button.hchip:hover{border-colo
 /* the primary action, at rest: emerald glass with a white label */
 .btn--primary,.btn--build,.chip[aria-pressed="true"],.chip.is-on,.linesw__btn.is-on{
   --glass-bg:var(--glass-bg-p);--glass-top:var(--glass-top-p);--glass-edge:var(--glass-edge-p);--glass-sheen:var(--glass-sheen-p);
-  color:#fff;text-shadow:0 1px 1px rgba(3,45,36,.35);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(3,45,36,.3),0 8px 20px rgba(6,143,108,.26);
+  color:#fff;text-shadow:0 1px 1px rgba(3,45,36,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(3,45,36,.24),0 8px 20px rgba(6,143,108,.28);
 }
 .btn:hover,.chip:hover,.linesw__btn:hover,.share__opt:hover,.base__opt:hover,.icon-btn:hover{filter:brightness(1.05)}
 .btn:active,.chip:active,.linesw__btn:active,.share__opt:active,.base__opt:active,.icon-btn:active{transform:translateY(1px) scale(.98);filter:brightness(.96)}
@@ -838,15 +838,13 @@ body.is-studio .steps{top:45px}
 .studio-bg__veil{position:absolute;inset:0;background:radial-gradient(ellipse 80% 65% at 50% 35%,rgba(252,243,235,.42) 0%,rgba(252,243,235,.58) 65%,rgba(232,237,235,.72) 100%),linear-gradient(180deg,rgba(252,243,235,.32) 0%,rgba(252,243,235,.50) 50%,rgba(232,237,235,.72) 100%)}
 .hero-slider{display:grid;gap:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:var(--r-lg,26px);padding:14px;box-shadow:var(--lift);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .hs-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.hs-tab{min-height:38px;padding:4px 6px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.72);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .16s var(--ease)}
-.hs-tab.is-on{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff;box-shadow:0 6px 14px -6px rgba(7,76,77,.5)}
+.hs-tab{min-height:38px;padding:4px 6px;border-radius:999px;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .14s var(--ease),filter .14s var(--ease)}
 .hs-stage{position:relative}
 .hs-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
 .hs-cap{display:grid;gap:2px;min-width:0}
 .hs-cap b{font-size:14px;color:var(--ink)}.hs-cap small{font-size:12px;color:var(--muted)}
 .hs-ctrl{display:flex;align-items:center;gap:6px;flex:none}
-.hs-arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:15px}
-.hs-arrow:hover{border-color:var(--accent)}
+.hs-arrow{width:36px;height:36px;border-radius:50%;color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:16px}
 .hs-dots{display:flex;justify-content:center;gap:6px}
 .hs-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .2s var(--ease),background-color .2s}
 .hs-dot.is-on{width:20px;background:var(--accent)}
@@ -1589,11 +1587,11 @@ function studioProof(){
   Array.prototype.forEach.call(dots.children,function(d,i){d.classList.toggle('is-on',i===cur)});
  }
  PROOF_SLIDES.forEach(function(s,i){
-  tabs.append(el('button',{class:'hs-tab',type:'button',text:s.label,onclick:function(){stopAuto();show(i);if(state.line!==s.line)switchLine(s.line,{silent:true})}}));
+  tabs.append(el('button',{class:'hs-tab chip',type:'button',text:s.label,onclick:function(){stopAuto();show(i);if(state.line!==s.line)switchLine(s.line,{silent:true})}}));
   dots.append(el('button',{class:'hs-dot',type:'button','aria-label':'اسلاید '+s.label,onclick:function(){stopAuto();show(i)}}));
  });
- var prev=el('button',{class:'hs-arrow',type:'button','aria-label':'اسلاید قبلی',text:'‹',onclick:function(){stopAuto();show(cur-1)}});
- var next=el('button',{class:'hs-arrow',type:'button','aria-label':'اسلاید بعدی',text:'›',onclick:function(){stopAuto();show(cur+1)}});
+ var prev=el('button',{class:'hs-arrow icon-btn',type:'button','aria-label':'اسلاید قبلی',text:'‹',onclick:function(){stopAuto();show(cur-1)}});
+ var next=el('button',{class:'hs-arrow icon-btn',type:'button','aria-label':'اسلاید بعدی',text:'›',onclick:function(){stopAuto();show(cur+1)}});
  box.append(tabs,stage,el('div',{class:'hs-foot'},[cap,el('div',{class:'hs-ctrl'},[prev,next])]),dots);
  show(cur);
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){

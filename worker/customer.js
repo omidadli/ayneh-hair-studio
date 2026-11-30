@@ -669,8 +669,8 @@ img[loading="lazy"].is-in{opacity:1}
 
 @media (min-width:900px){
  .studio{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"title proof" "tag proof" "cta proof" "ai proof";column-gap:48px;align-items:start;align-content:start}
- .studio>.studio__title{grid-area:title;font-size:44px}.studio>.studio__tag{grid-area:tag}.studio>.studio__cta{grid-area:cta}.studio>.studio__ai{grid-area:ai;margin-top:6px}.studio>.featured{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
- .studio>.proof{grid-area:proof;align-self:center}.proof__pair{max-width:none}.proof__img{max-height:340px}
+ .studio>.studio__title{grid-area:title;font-size:44px}.studio>.studio__tag{grid-area:tag}.studio>.studio__cta{grid-area:cta}.studio>.studio__ai{grid-area:ai;margin-top:6px}.studio>.featured,.studio>.studio-story{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
+ .studio>.hero-slider,.studio>.proof{grid-area:proof;align-self:center}.proof__pair{max-width:none}.proof__img{max-height:340px}
 }
 /* While the start button is on screen the dock would repeat it (and cover it on small phones). */
 body.cta-on-screen #dock{transform:translateY(130%);opacity:0;pointer-events:none}
@@ -812,6 +812,51 @@ body.is-studio .result-actions>:last-child:nth-child(odd){grid-column:1/-1}
 .story-top__txt{font-weight:600;color:rgba(255,255,255,.94);text-align:start}
 .story-top__go{color:#F7DCA0;font-weight:800;white-space:nowrap}
 @media (max-width:560px){.story-top__in{justify-content:space-between;font-size:12px}.story-top__badge{display:none}}
+/* ---------- studio cinematic backdrop, hero slider, storytelling & rich footer ---------- */
+body.is-studio{background:#FCF3EB}
+.studio-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.studio-bg__layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.1s var(--ease),transform 1.4s var(--ease);filter:saturate(1.05)}
+.studio-bg__layer.is-on{opacity:1;transform:scale(1)}
+.studio-bg__veil{position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 35%,rgba(252,243,235,.82) 0%,rgba(252,243,235,.90) 68%,rgba(232,237,235,.94) 100%),linear-gradient(180deg,rgba(252,243,235,.68) 0%,rgba(252,243,235,.84) 45%,rgba(232,237,235,.94) 100%)}
+.hero-slider{display:grid;gap:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:var(--r-lg,26px);padding:14px;box-shadow:var(--lift);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.hs-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hs-tab{min-height:38px;padding:4px 6px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.72);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .16s var(--ease)}
+.hs-tab.is-on{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff;box-shadow:0 6px 14px -6px rgba(7,76,77,.5)}
+.hs-stage{position:relative}
+.hs-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
+.hs-cap{display:grid;gap:2px;min-width:0}
+.hs-cap b{font-size:14px;color:var(--ink)}.hs-cap small{font-size:12px;color:var(--muted)}
+.hs-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.hs-arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:15px}
+.hs-arrow:hover{border-color:var(--accent)}
+.hs-dots{display:flex;justify-content:center;gap:6px}
+.hs-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .2s var(--ease),background-color .2s}
+.hs-dot.is-on{width:20px;background:var(--accent)}
+.studio-story{margin-top:26px;padding:22px 20px;border-radius:var(--r-lg,26px);background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(232,237,235,.72));border:1px solid rgba(255,255,255,.85);box-shadow:var(--lift);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.studio-story__head{text-align:center;margin-bottom:18px}
+.studio-story__head h2{font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink)}
+.studio-story__head p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.story-cards{display:grid;gap:14px}
+@media(min-width:740px){.story-cards{grid-template-columns:repeat(3,1fr)}}
+.story-card{display:grid;gap:8px;align-content:start;padding:16px;border-radius:var(--r);background:rgba(255,255,255,.76);border:1px solid var(--line-2)}
+.story-card__top{display:flex;align-items:center;gap:10px}
+.story-card__num{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--accent-ink));color:#fff;font-weight:800;font-size:14px;flex:none}
+.story-card h3{font-size:15px;font-weight:800;color:var(--ink)}
+.story-card p{font-size:13px;line-height:1.85;color:var(--ink-2)}
+.site-footer--studio{position:relative;overflow:hidden;margin-top:36px;padding:36px 22px 110px;border-radius:var(--r-lg,26px) var(--r-lg,26px) 0 0;background:linear-gradient(168deg,#FFFFFF 0%,#F4FBF8 48%,#E4F3EC 100%);border-top:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 -12px 34px -24px rgba(10,32,42,.22);color:var(--ink-2)}
+.sf-orn{position:absolute;inset-inline-start:-70px;bottom:-70px;width:240px;height:240px;opacity:.14;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 30%,var(--accent) 30% 34%,transparent 34%)}
+.sf-grid{position:relative;z-index:1;display:grid;gap:24px;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.sf-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.sf-grid{grid-template-columns:1fr}}
+.sf-brand{display:grid;gap:10px;align-content:start}
+.sf-logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink)}
+.sf-logo svg{width:28px;height:40px}
+.sf-brand p{font-size:13px;line-height:1.9;color:var(--muted);max-width:30ch}
+.sf-col h3{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:10px}
+.sf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sf-col a,.sf-col button{display:inline-flex;align-items:center;gap:6px;min-height:34px;border:0;background:transparent;padding:0;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer;text-align:start;text-decoration:none}
+.sf-col a:hover,.sf-col button:hover{color:var(--accent-ink)}
+.sf-legal{position:relative;z-index:1;margin-top:24px;padding-top:16px;border-top:1px solid var(--line-2);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
 .consult-card__free{display:inline-block;margin-top:4px;font-weight:800;color:var(--accent-ink,#0b5c46)}
 .csub{margin:6px 0 0;font-size:15px}
 .xlist{display:grid;gap:10px}
@@ -1346,10 +1391,93 @@ function pickCompare(first){
  }
  draw();openSheet(panel);
 }
+function initStudioBackdrop(){
+ if($('#studioBg'))return;
+ var imgs=['/landing/salon-film-01.webp','/landing/salon-film-02.webp','/landing/salon-film-03.webp'];
+ var layers=imgs.map(function(src,i){return el('img',{class:'studio-bg__layer'+(i===0?' is-on':''),src:src,alt:'',loading:i===0?'eager':'lazy',decoding:'async'})});
+ var bg=el('div',{id:'studioBg',class:'studio-bg','aria-hidden':'true'},layers.concat([el('div',{class:'studio-bg__veil'})]));
+ document.body.prepend(bg);
+ var cur=0;
+ function sync(){
+  var y=window.pageYOffset||0,h=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  var idx=Math.min(layers.length-1,Math.floor((y/h)*layers.length));
+  if(idx!==cur){cur=idx;layers.forEach(function(l,i){l.classList.toggle('is-on',i===cur)})}
+ }
+ window.addEventListener('scroll',sync,{passive:true});
+}
+function studioStorySection(){
+ return el('section',{id:'studioStory',class:'studio-story','aria-label':'آینه چطور کار می‌کند'},[
+  el('div',{class:'studio-story__head'},[
+   el('h2',{text:'در ۳ قدم ساده، قبل از آرایشگاه مطمئن شو'}),
+   el('p',{text:'بدون نیاز به نصب برنامه؛ همهٔ مدل‌ها روی عکس واقعی خودت ساخته می‌شوند.'})
+  ]),
+  el('div',{class:'story-cards'},[
+   el('article',{class:'story-card'},[
+    el('div',{class:'story-card__top'},[el('span',{class:'story-card__num',text:'۱'}),el('h3',{text:'عکست را بگذار'})]),
+    el('p',{text:'یک سلفی ساده یا عکس از دست و چشمت بگیر. عکست کاملاً خصوصی می‌ماند و برای هیچ آرایشگاهی فرستاده نمی‌شود.'})
+   ]),
+   el('article',{class:'story-card'},[
+    el('div',{class:'story-card__top'},[el('span',{class:'story-card__num',text:'۲'}),el('h3',{text:'مدل یا رنگ دلخواهت را بچین'})]),
+    el('p',{text:'از میان ترندهای واقعی ۲۰۲۶ انتخاب کن، رنگ مویت را عوض کن یا حتی اسکرین‌شات مدلی که در اینستاگرام دیده‌ای را امتحان کن.'})
+   ]),
+   el('article',{class:'story-card'},[
+    el('div',{class:'story-card__top'},[el('span',{class:'story-card__num',text:'۳'}),el('h3',{text:'مقایسه کن و ذخیره کن'})]),
+    el('p',{text:'نتیجه را قبل و بعد مقایسه کن، با مشاور هوشمند آینه بهترین گزینه را پیدا کن و با قاب آینه در شبکه‌های اجتماعی به اشتراک بگذار.'})
+   ])
+  ])
+ ]);
+}
+function studioFooter(){
+ var metaBiz=document.querySelector('meta[name="ayneh-biz"]');
+ var bizUrl=(metaBiz&&metaBiz.content)||'https://business.ayneh-salon.site';
+ var f=$('#foot');if(!f)return;
+ f.className='site-footer--studio';f.removeAttribute('style');
+ var goSvc=function(k){return function(){if(state.line!==k)switchLine(k,{silent:true});go(state.original?2:1);var target=$('#steps')||$('#flow');if(target)target.scrollIntoView({behavior:'smooth'})}};
+ f.replaceChildren(
+  el('span',{class:'sf-orn','aria-hidden':'true'}),
+  el('div',{class:'sf-grid'},[
+   el('div',{class:'sf-brand'},[
+    el('a',{class:'sf-logo',href:'/'},[el('span',{html:MARK}),el('span',{text:'آینه'})]),
+    el('p',{text:'مدل مو، رنگ مو، ناخن و مژه؛ روی عکس واقعی خودت، قبل از اینکه بروی آرایشگاه.'})
+   ]),
+   el('nav',{class:'sf-col','aria-label':'خدمات'},[
+    el('h3',{text:'خدمات آینه'}),
+    el('ul',{},[
+     el('li',{},[el('button',{type:'button',text:'مدل مو',onclick:goSvc('hair')})]),
+     el('li',{},[el('button',{type:'button',text:'رنگ مو',onclick:goSvc('color')})]),
+     el('li',{},[el('button',{type:'button',text:'طراحی ناخن',onclick:goSvc('nails')})]),
+     el('li',{},[el('button',{type:'button',text:'اکستنشن و لیفت مژه',onclick:goSvc('lashes')})])
+    ])
+   ]),
+   el('nav',{class:'sf-col','aria-label':'دسترسی سریع'},[
+    el('h3',{text:'امکانات'}),
+    el('ul',{},[
+     el('li',{},[el('button',{type:'button',text:'مشاور زیبایی هوشمند',onclick:startConsult})]),
+     el('li',{},[el('button',{type:'button',text:'دریافت ۱۰۰ سکهٔ هدیه استوری',onclick:openStoryReward})]),
+     el('li',{},[el('button',{type:'button',text:'کیف سکه و پروفایل',onclick:openWallet})]),
+     el('li',{},[el('a',{href:bizUrl,text:'ورود آرایشگاه‌ها و سالن‌ها'})])
+    ])
+   ]),
+   el('div',{class:'sf-col'},[
+    el('h3',{text:'پشتیبانی'}),
+    el('ul',{},[
+     el('li',{},[el('a',{href:'tel:09933773515',dir:'ltr',text:'0993 377 3515'})]),
+     el('li',{},[el('a',{href:'https://t.me/+989933773515',target:'_blank',rel:'noopener',text:'پشتیبانی تلگرام'})]),
+     el('li',{},[el('a',{href:'https://wa.me/989933773515',target:'_blank',rel:'noopener',text:'پشتیبانی واتس‌اپ'})])
+    ])
+   ])
+  ]),
+  el('div',{class:'sf-legal'},[
+   el('p',{text:'شبیه‌سازی پیشنهادی است و اجرای دقیق آرایشگر را تضمین نمی‌کند. عکس‌های شما کاملاً خصوصی می‌مانند.'}),
+   el('span',{text:'© ۱۴۰۵ آینه'})
+  ])
+ );
+}
 function renderStudioHead(){
  document.body.classList.add('is-studio');
+ initStudioBackdrop();
  var head=$('#head');head.classList.add('head--studio');
- var foot=$('#foot');if(foot)foot.textContent='نتیجه یک پیش‌نمایش پیشنهادی است و اجرای دقیق آرایشگر را تضمین نمی‌کند. '+STUDIO_PRIVACY;
+ studioFooter();
  var topBan=$('#storyTopBanner');
  if(!topBan){
   topBan=el('div',{id:'storyTopBanner',class:'story-top'},[
@@ -1374,7 +1502,8 @@ function renderStudioHead(){
   el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
   el('section',{class:'trend',id:'trend','aria-label':'ترندهای این هفته'}),
   el('section',{class:'featured',id:'featured','aria-label':'سالن‌های پیشنهادی آینه',hidden:true}),
-  el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true})
+  el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true}),
+  studioStorySection()
  ]);
  head.replaceChildren(el('div',{class:'wrap'},[bar,body]));
  drawTrend();loadTrend().then(drawTrend);loadSaves().then(drawTrend);loadFeatured();
@@ -1384,9 +1513,13 @@ function renderStudioHead(){
  drawAlbum();
 }
 
-/* «ترند این هفته»: the looks tried and liked most lately, across every service (a curated start
-   until there are enough tries). A tap opens that look in its own tab, ready for her photo. */
-var TREND_SEED=['hair:1','hair:2','hair:8','hair:21','hair:25','hair:26','hair:14','hair:36','hair:4','hair:9','color:4','color:3','color:9','color:13','color:23','color:34','color:24','color:14','color:28','nails:7','nails:8','nails:4','nails:20','nails:29','nails:31','nails:21','nails:36','nails:5','lashes:5','lashes:4','lashes:7','lashes:11','lashes:15','lashes:16','lashes:1','lashes:12'];
+/* «ترند این هفته» — دقیقاً ۷ ترند واقعی و به‌روز برای هر سرویس */
+var TREND_SEED=[
+ 'hair:1','hair:21','hair:22','hair:8','hair:15','hair:3','hair:12',
+ 'color:13','color:1','color:2','color:11','color:14','color:27','color:19',
+ 'nails:29','nails:5','nails:19','nails:8','nails:26','nails:2','nails:7',
+ 'lashes:4','lashes:15','lashes:5','lashes:9','lashes:10','lashes:7','lashes:11'
+];
 function trendItems(line){
  var seen={},out=[];
  Object.keys(trend.score||{}).filter(function(k){return !line||k.indexOf(line+':')===0}).sort(function(a,b){return trend.score[b]-trend.score[a]}).concat(TREND_SEED.filter(function(k){return !line||k.indexOf(line+':')===0})).forEach(function(k){if(seen[k])return;var it=itemOf(k);if(!it||!LINES.label[it.line])return;seen[k]=1;out.push(it)});
@@ -1394,10 +1527,10 @@ function trendItems(line){
 }
 function drawTrend(){
  var box=$('#trend');if(!box)return;
- var L=state.line,items=trendItems(L).slice(0,12);if(!items.length){box.hidden=true;return}
+ var L=state.line,items=trendItems(L).slice(0,7);if(!items.length){box.hidden=true;return}
  box.hidden=false;
  /* One service at a time: the same one as the service tabs right below. */
- box.replaceChildren(el('div',{class:'album__head'},[el('h2',{html:'<span class="trend__ico">'+ICO.fire+'</span>ترند '+LINE_WORDS[L]}),el('span',{text:'پرطرفدارترین‌های این هفته'})]),
+ box.replaceChildren(el('div',{class:'album__head'},[el('h2',{html:'<span class="trend__ico">'+ICO.fire+'</span>ترند '+LINE_WORDS[L]}),el('span',{text:'۷ مدل پرطرفدار'})]),
   el('div',{class:'trend__strip'},items.map(function(it){var key=it.line+':'+it.i;
    var b=el('button',{class:'trend__item',type:'button','aria-label':it.name+' · '+LINES.label[it.line],onclick:function(){openTrend(it)}},[el('img',{src:it.img,alt:'',loading:'lazy',decoding:'async'}),el('span',{class:'trend__name',text:it.name})]);
    var w=el('div',{class:'trend__wrap'},[b,reactBtns(key)]);b.querySelector('img').addEventListener('error',function(){w.remove()});return w})));
@@ -1409,14 +1542,42 @@ function openTrend(it){
  if(state.original){go(2);setTimeout(scrollToBuild,80)}
  else{go(1);renderFlow();focusFlow();toast('عکست را بگذار تا «'+it.name+'» را روی خودت ببینی')}
 }
-/* Proof before the first tap: a real before/after of the chosen service (the landing's sample pair). */
-var PROOF={hair:['style','مدل مو'],color:['color','رنگ مو'],nails:['nails','ناخن'],lashes:['lashes','مژه']};
+/* Hero interactive slider with a dedicated slide & before/after comparison per service */
+var PROOF_SLIDES=[
+ {line:'hair',file:'style',label:'مدل مو',title:'کوتاهی و مدل موی جدید روی چهرهٔ خودت',sub:'فرم صورت و موهات را قبل از قیچی ببین'},
+ {line:'color',file:'color',label:'رنگ مو',title:'تست رنگ و بالیاژ بدون آسیب به مو',sub:'از اسپرسو و چری‌کولا تا بلوند عسلی'},
+ {line:'nails',file:'nails',label:'ناخن',title:'طرح و فرم ناخن روی دست خودت',sub:'شیشه‌ای، کت‌آی، نود روسی یا میکروفرنچ'},
+ {line:'lashes',file:'lashes',label:'مژه',title:'اکستنشن و لیفت مژه کاملاً طبیعی',sub:'وت‌لش، مانگا، ویسپی و قهوه‌ای'}
+];
 function studioProof(){
- var p=PROOF[state.line]||PROOF.hair,src=function(k){return '/landing/demo-'+p[0]+'-'+k+'.webp'};
- var slider=compareSlider(src('before'),src('after'),['نمونه، قبل','نمونه، بعد از '+p[1]]);
- slider.classList.add('compare--hero');
- /* One gentle sweep so the slider explains itself; not with reduced motion. */
- return el('figure',{class:'proof'},[slider,el('figcaption',{text:'یک نمونه از '+p[1]+' با آینه · خط وسط را بکش'})]);
+ var cur=PROOF_SLIDES.findIndex(function(s){return s.line===state.line});if(cur<0)cur=0;
+ var box=el('div',{class:'hero-slider',role:'region','aria-label':'نمونهٔ خدمات آینه'});
+ var tabs=el('div',{class:'hs-tabs'}),stage=el('div',{class:'hs-stage'}),cap=el('div',{class:'hs-cap'}),dots=el('div',{class:'hs-dots'});
+ var timer=null,paused=false;
+ function stopAuto(){paused=true;if(timer){clearInterval(timer);timer=null}}
+ function show(idx){
+  cur=(idx+PROOF_SLIDES.length)%PROOF_SLIDES.length;
+  var s=PROOF_SLIDES[cur],src=function(k){return '/landing/demo-'+s.file+'-'+k+'.webp'};
+  var slider=compareSlider(src('before'),src('after'),['نمونه، قبل','نمونه، بعد از '+s.label]);
+  slider.classList.add('compare--hero');
+  slider.addEventListener('pointerdown',stopAuto,{once:true});
+  stage.replaceChildren(slider);
+  cap.replaceChildren(el('b',{text:s.title}),el('small',{text:s.sub}));
+  Array.prototype.forEach.call(tabs.children,function(b,i){b.classList.toggle('is-on',i===cur);b.setAttribute('aria-pressed',String(i===cur))});
+  Array.prototype.forEach.call(dots.children,function(d,i){d.classList.toggle('is-on',i===cur)});
+ }
+ PROOF_SLIDES.forEach(function(s,i){
+  tabs.append(el('button',{class:'hs-tab',type:'button',text:s.label,onclick:function(){stopAuto();show(i);if(state.line!==s.line)switchLine(s.line,{silent:true})}}));
+  dots.append(el('button',{class:'hs-dot',type:'button','aria-label':'اسلاید '+s.label,onclick:function(){stopAuto();show(i)}}));
+ });
+ var prev=el('button',{class:'hs-arrow',type:'button','aria-label':'اسلاید قبلی',text:'‹',onclick:function(){stopAuto();show(cur-1)}});
+ var next=el('button',{class:'hs-arrow',type:'button','aria-label':'اسلاید بعدی',text:'›',onclick:function(){stopAuto();show(cur+1)}});
+ box.append(tabs,stage,el('div',{class:'hs-foot'},[cap,el('div',{class:'hs-ctrl'},[prev,next])]),dots);
+ show(cur);
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  timer=setInterval(function(){if(!box.isConnected){clearInterval(timer);return}if(!paused)show(cur+1)},5500);
+ }
+ return box;
 }
 /* What «بساز» costs, on the button itself (studio): her gift first, then 25 coins. */
 var giftOut=false;

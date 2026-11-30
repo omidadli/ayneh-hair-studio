@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- READ_SMS lets the 3-minute scan re-read the inbox for deposits that arrived late or while the phone was offline. -->
+    <uses-permission android:name="android.permission.READ_SMS" />
     <!-- Blu shows deposits on the bank app's notifications; Android packages (Blu: com.samanpr.blu) must be visible to read its label. -->
     <queries>
         <package android:name="com.samanpr.blu" />
@@ -43,6 +45,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Reboot must not kill the loops: the 3-minute scan and the deposit sender restart. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".BankNotifications"
             android:exported="true"
@@ -55,6 +66,12 @@
 
         <service
             android:name=".SendJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Periodic auto-refresh (every 3 minutes): re-scans notifications + SMS inbox for deposits. -->
+        <service
+            android:name=".ScanJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>

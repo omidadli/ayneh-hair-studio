@@ -13,10 +13,24 @@ import android.service.notification.StatusBarNotification;
  */
 public class BankNotifications extends NotificationListenerService {
     static final String BLU_PACKAGE = "com.samanpr.blu";
+    /* Kept so the periodic ScanJob can re-read the notifications still on screen (catches a deposit
+       the live callback missed, or one that arrived while the listener was reconnecting). */
+    static BankNotifications instance;
 
     /* Android does not replay what arrived while the listener was off: read what is still shown. */
     @Override
     public void onListenerConnected() {
+        instance = this;
+        try {
+            StatusBarNotification[] shown = getActiveNotifications();
+            if (shown != null) for (StatusBarNotification sbn : shown) onNotificationPosted(sbn);
+        } catch (Exception ignored) { }
+        /* Keep the periodic re-scan alive (auto-refresh every 3 minutes). */
+        ScanJob.schedule(this);
+    }
+
+    /** Re-read every notification still shown (used by the periodic ScanJob). */
+    public void scanNow() {
         try {
             StatusBarNotification[] shown = getActiveNotifications();
             if (shown != null) for (StatusBarNotification sbn : shown) onNotificationPosted(sbn);
@@ -25,7 +39,7 @@ public class BankNotifications extends NotificationListenerService {
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        if (sbn == null || !Store.isBankApp(this, sbn.getPackageName())) return;
+        if (sbn == null) return;
         Notification n = sbn.getNotification();
         if (n == null) return;
         /* A group summary repeats a child notification: the child is enough. */
@@ -35,10 +49,14 @@ public class BankNotifications extends NotificationListenerService {
         CharSequence big = x.getCharSequence(Notification.EXTRA_BIG_TEXT);
         String body = big != null && big.length() > 0 ? big.toString() : str(x.getCharSequence(Notification.EXTRA_TEXT));
         String text = (title + "\n" + body).trim();
-        /* Every Blu message that carries a number goes to the site: a deposit is confirmed there,
-           anything else is listed as «واریز نبود» with its wording, so an unexpected format shows
-           up instead of silently vanishing. */
-        if (!Store.toLatin(text).matches("(?s).*\\d.*")) return;
+        /* Understand both notification and SMS: forward a notification that is either posted by the
+           bank's own app OR whose text reads like a deposit (another bank, or different wording).
+           Anything else — a one-time code, a balance alert, an ad — is ignored, so only real
+           deposits reach the site. */
+        boolean bank = Store.isBankApp(this, sbn.getPackageName());
+        boolean deposit = Store.isDepositText(text);
+        boolean hasDigit = Store.toLatin(text).matches("(?s).*\\d.*");
+        if (!deposit && !(bank && hasDigit)) return;
         /* The same notification is often re-posted (updated, re-alerted): count it once. */
         String seenKey = sbn.getKey() + "|" + text.hashCode();
         SharedPreferences p = getSharedPreferences("aynehpay_seen", MODE_PRIVATE);

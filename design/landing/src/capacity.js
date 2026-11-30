@@ -11,7 +11,7 @@
   const fa = n => Number(n).toLocaleString('fa-IR');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const C = 119.4;
-  let shown = null, full = false, cityFa = '';
+  let shown = null, full = false, cityFa = '', rotList = [], rotIdx = 0, rotTimer = null;
   const roll = (from, to) => {
     if (still || from === null) { num.textContent = fa(to); return; }
     let cur = from; const step = to < from ? -1 : 1;
@@ -29,7 +29,7 @@
     const camp = (document.cookie.match(/(?:^|;\s*)ayneh_city=([a-z]{3,6})/) || [])[1] || '';
     fetch('/api/campaign/hit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({c: camp, v: vid}), keepalive: true}).catch(() => {});
   } catch (_) {}
-  const load = () => fetch('/api/capacity', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
+  const applyCity = d => {
     if (!d || !d.total) return;
     bar.hidden = false;
     cityFa = d.city_fa || '';
@@ -38,6 +38,27 @@
     bar.classList.toggle('is-low', d.left <= Math.ceil(d.total * 0.2));
     if (shown !== d.left) { roll(shown, d.left); shown = d.left; }
     if ((d.left === 0) !== full) { full = d.left === 0; setFull(); }
+  };
+  const stopRotate = () => { if (rotTimer) { clearInterval(rotTimer); rotTimer = null; } };
+  const startRotate = list => {
+    rotList = list || [];
+    if (!rotList.length) return;
+    applyCity(rotList[rotIdx % rotList.length]);
+    if (rotTimer || still || rotList.length < 2) return;
+    rotTimer = setInterval(() => {
+      if (document.hidden || !rotList.length) return;
+      rotIdx = (rotIdx + 1) % rotList.length;
+      applyCity(rotList[rotIdx]);
+    }, 5500);
+  };
+  const load = () => fetch('/api/capacity?view=banner', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.total) return;
+    if (d.rotating && Array.isArray(d.cities) && d.cities.length) {
+      startRotate(d.cities);
+    } else {
+      stopRotate();
+      applyCity(d);
+    }
   }).catch(() => {});
 
   /* ---------- month full: «درخواست رزرو جایگاه» ---------- */

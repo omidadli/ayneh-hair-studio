@@ -225,7 +225,25 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
   return J({salons:out.slice(0,12)},200,{'Cache-Control':'public,max-age=300'});
  }
  /* The live capacity counter in the business header (src/capacity.js): real places left this month. */
- if(path==='/api/capacity'&&req.method==='GET'){const c=await capacity(db,cityFromCookie(req));return J({city:c.city,city_fa:c.city_fa,total:c.total,left:c.left},200,{'Cache-Control':'no-store'})}
+ if(path==='/api/capacity'&&req.method==='GET'){
+  const cookieCity=cityFromCookie(req);
+  if(u.searchParams.get('view')==='banner'){
+   const p=await panelSalon(req,db).catch(()=>null);
+   const t=p?null:await trialByToken(db,trialToken(req));
+   if(p||t||cookieCity){
+    let myCity=cookieCity;
+    if(p){const ord=await one(db,"SELECT city FROM orders WHERE salon_id=? AND status='paid' AND COALESCE(city,'')<>'' ORDER BY created_at DESC LIMIT 1",p.salon.id);if(ord?.city)myCity=cityOf(ord.city)||myCity}
+    else if(t?.campaign){myCity=cityOf(t.campaign)||myCity}
+    const c=await capacity(db,myCity);
+    return J({city:c.city,city_fa:c.city_fa,total:c.total,left:c.left,rotating:false},200,{'Cache-Control':'no-store'});
+   }
+   const list=['thr','mhd','isf','shz','tbz','krj','ahv','qom','rsh','kish'];
+   const cities=await Promise.all(list.map(async code=>{const c=await capacity(db,code);return {city:c.city,city_fa:c.city_fa,total:c.total,left:c.left}}));
+   return J({...cities[0],rotating:true,cities},200,{'Cache-Control':'no-store'});
+  }
+  const c=await capacity(db,cookieCity);
+  return J({city:c.city,city_fa:c.city_fa,total:c.total,left:c.left},200,{'Cache-Control':'no-store'});
+ }
  /* A place request when the month is full (src/capacity.js form). One per mobile (a repeat updates it). */
  if(path==='/api/reserve'&&req.method==='POST'){
   await limited(db,'reserve:'+clientIp(req),10,'درخواست‌های زیادی از این شبکه رسیده؛ کمی بعد دوباره امتحان کنید');

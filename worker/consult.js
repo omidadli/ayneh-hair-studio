@@ -290,7 +290,7 @@ export async function consultApi(req,env,{u,route,salon,s,clientIp}){
     payer=acc.id;
    }
   }
-  const r=await visionJSON(env,db,{cacheKey:ck,system:systemFor(line),user:USER,image:{mime:m.mime,bytes,url:await aiImageUrl(env,u,m.id)},
+  const r=await visionJSON(env,db,{cacheKey:ck,system:systemFor(line),user:USER,image:{mime:m.mime,bytes,url:await aiImageUrl(env,u,m.id)},reasoningEffort:'medium',
    tryLimit:{key:who+':try',max:phone?60:3,message:'چند بار تلاش کردی؛ کمی بعد دوباره امتحان کن'},
    okLimit:payer?null:{key:who+':ok',max:phone?30:1,message:'تحلیل عکس امروز تمام شد؛ فردا دوباره امتحان کن یا وارد حساب شو.'},
    netLimit:phone?null:{key:'consult-net:'+(clientIp||'unknown'),max:NET_DAILY,message:'از این شبکه امروز چندین تحلیل زده شد؛ فردا دوباره امتحان کن.'}});

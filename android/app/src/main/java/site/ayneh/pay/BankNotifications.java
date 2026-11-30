@@ -49,14 +49,14 @@ public class BankNotifications extends NotificationListenerService {
         CharSequence big = x.getCharSequence(Notification.EXTRA_BIG_TEXT);
         String body = big != null && big.length() > 0 ? big.toString() : str(x.getCharSequence(Notification.EXTRA_TEXT));
         String text = (title + "\n" + body).trim();
-        /* Understand both notification and SMS: forward a notification that is either posted by the
-           bank's own app OR whose text reads like a deposit (another bank, or different wording).
-           Anything else — a one-time code, a balance alert, an ad — is ignored, so only real
-           deposits reach the site. */
+        /* Only notifications posted by the configured bank app package(s) are trusted, and only
+           those that read like a deposit (or carry digits if the wording is unfamiliar) are kept,
+           so one-time codes or ads are ignored while non-bank apps can never spoof a deposit. */
         boolean bank = Store.isBankApp(this, sbn.getPackageName());
+        if (!bank) return;
         boolean deposit = Store.isDepositText(text);
         boolean hasDigit = Store.toLatin(text).matches("(?s).*\\d.*");
-        if (!deposit && !(bank && hasDigit)) return;
+        if (!deposit && !hasDigit) return;
         /* The same notification is often re-posted (updated, re-alerted): count it once. */
         String seenKey = sbn.getKey() + "|" + text.hashCode();
         SharedPreferences p = getSharedPreferences("aynehpay_seen", MODE_PRIVATE);

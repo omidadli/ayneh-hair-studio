@@ -600,11 +600,14 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
   await limited(db,'story-reward:'+s.verified_phone,5,'امروز چند بار فرستادی؛ فردا دوباره امتحان کن.');
   const m=await ownMedia(db,s,b.media_id);
   const {visionJSON}=await import('./ai.js');
-  const exp=Date.now()+600000,url=(u.origin)+'/api/ai-img/'+m.id+'.'+exp+'.'+await hash('ai-img:'+(env.SESSION_SECRET||env.KIE_API_KEY||'')+':'+m.id+':'+exp)+'.jpg';
-  const r=await visionJSON(env,db,{system:'You verify screenshots for a reward. Reply with ONE JSON object only: {"instagram_story":true|false (the screenshot shows an Instagram story being viewed or posted: story progress bar / profile name at top / story UI),"link_sticker":true|false,"link_text":"the text on the link sticker or empty","beauty_photo":true|false (a woman\'s hairstyle, hair colour, nails or lashes photo),"ayneh_mark":true|false (the word آینه or the Ayneh mirror logo is visible),"edited_or_fake":true|false,"confidence":0.0-1.0}. Be strict: a plain photo, a draft editor without being posted, or another app is false.',user:'Check this screenshot.',image:{url,mime:m.mime},tryLimit:null,okLimit:null,netLimit:null});
+  const obj=await bucketFor(env).get(m.object_key);
+  const bytes=obj?new Uint8Array(await obj.arrayBuffer()):null;
+  const exp=Date.now()+600000;
+  const url=(env.APP_ORIGIN||u.origin).replace(/\/$/,'')+'/api/ai-img/'+m.id+'.'+exp+'.'+await hash('ai-img:'+(env.SESSION_SECRET||env.KIE_API_KEY||'')+':'+m.id+':'+exp)+'.jpg';
+  const r=await visionJSON(env,db,{system:'You verify screenshots for a reward. Reply with ONE JSON object only: {"instagram_story":true|false (the screenshot shows an Instagram story being viewed or posted: story progress bar / profile name at top / story UI),"link_sticker":true|false,"link_text":"the text on the link sticker or empty","beauty_photo":true|false (a woman\'s or man\'s hairstyle, hair colour, nails or lashes photo),"ayneh_mark":true|false (the word آینه or ayneh or the Ayneh mirror logo is visible),"edited_or_fake":true|false,"confidence":0.0-1.0}. Be strict: a plain photo, a draft editor without being posted, or another app is false.',user:'Check this screenshot.',image:{url,bytes,mime:m.mime},tryLimit:null,okLimit:null,netLimit:null,reasoningEffort:'low'});
   if(!r.ok)return J({ok:false,reason:'unavailable',message:'بررسی عکس الان ممکن نشد؛ چند دقیقه بعد دوباره بفرست.'});
   const v=r.value||{},link=String(v.link_text||'').toLowerCase();
-  const pass=v.instagram_story===true&&v.beauty_photo===true&&v.edited_or_fake!==true&&Number(v.confidence)>=0.6&&(v.link_sticker===true&&/ayneh|آینه/.test(link)||v.ayneh_mark===true&&v.link_sticker===true);
+  const pass=v.instagram_story===true&&v.beauty_photo===true&&v.edited_or_fake!==true&&Number(v.confidence)>=0.5&&(v.link_sticker===true&&/ayneh|آینه/.test(link)||v.ayneh_mark===true&&v.link_sticker===true);
   if(!pass)return J({ok:false,reason:'rejected',message:!v.instagram_story?'این اسکرین‌شات استوری اینستاگرام نیست؛ از استوری منتشرشده‌ات اسکرین‌شات بگیر.':!v.link_sticker?'لینک سایت آینه در استوری دیده نمی‌شود؛ استیکر Link با آدرس ayneh-salon.site بگذار.':'عکس آینه‌ات در استوری پیدا نشد؛ عکس نتیجه‌ات را در استوری بگذار.'});
   const ins=await run(db,"INSERT OR IGNORE INTO customer_ledger(id,account_id,delta,reason,order_id,created_at) VALUES(?,?,?,'story-reward','once',?)",uid(),acc.id,STORY_REWARD_COINS,Date.now());
   return J({ok:true,coins:STORY_REWARD_COINS});

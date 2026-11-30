@@ -6,8 +6,7 @@
  const add=$('builderAdd'),works=$('builderWorks');
  let wizardReady=false;
  const objectURLs=new Map();
- const imageTypes=['image/jpeg','image/png','image/webp'];
- const validPhoto=file=>imageTypes.includes(file.type)&&file.size>0&&file.size<=12_000_000;
+ const validPhoto=file=>(!file.type||file.type.startsWith('image/'))&&file.size>0&&file.size<=12_000_000;
  /* The salon may choose a very pale brand colour. Keep the tint, but darken the
     button/icon variant just enough that white action text stays readable. */
  function actionBrand(hex){

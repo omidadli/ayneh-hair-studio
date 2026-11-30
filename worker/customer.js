@@ -262,8 +262,8 @@ a.hchip,button.hchip{cursor:pointer}a.hchip:hover,button.hchip:hover{border-colo
   --glass-blur:blur(14px) saturate(160%);
   --glass-bg-l:rgba(255,255,255,.55);--glass-top-l:rgba(255,255,255,.34);--glass-edge-l:rgba(255,255,255,.78);
   --glass-sheen-l:linear-gradient(105deg,rgba(255,255,255,0) 6%,rgba(255,255,255,.55) 30%,rgba(255,255,255,0) 56%,rgba(255,255,255,.22) 100%);
-  --glass-bg-p:rgba(4,54,42,.86);--glass-top-p:rgba(255,255,255,.1);--glass-edge-p:rgba(255,255,255,.42);
-  --glass-sheen-p:linear-gradient(105deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.06) 100%);
+  --glass-bg-p:rgba(6,82,63,.90);--glass-top-p:rgba(255,255,255,.08);--glass-edge-p:rgba(255,255,255,.46);
+  --glass-sheen-p:linear-gradient(105deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.10) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.05) 100%);
 }
 .btn,.chip,.linesw__btn,.share__opt,.base__opt,.icon-btn,button.hchip,a.hchip{
   --glass-bg:var(--glass-bg-l);--glass-top:var(--glass-top-l);--glass-edge:var(--glass-edge-l);--glass-sheen:var(--glass-sheen-l);
@@ -281,8 +281,8 @@ a.hchip,button.hchip{cursor:pointer}a.hchip:hover,button.hchip:hover{border-colo
 /* the primary action, at rest: emerald glass with a white label */
 .btn--primary,.btn--build,.chip[aria-pressed="true"],.chip.is-on,.linesw__btn.is-on{
   --glass-bg:var(--glass-bg-p);--glass-top:var(--glass-top-p);--glass-edge:var(--glass-edge-p);--glass-sheen:var(--glass-sheen-p);
-  color:#fff;text-shadow:0 1px 1px rgba(3,45,36,.35);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(3,45,36,.3),0 8px 20px rgba(6,143,108,.26);
+  color:#fff;text-shadow:0 1px 1px rgba(3,45,36,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(3,45,36,.24),0 8px 20px rgba(6,143,108,.28);
 }
 .btn:hover,.chip:hover,.linesw__btn:hover,.share__opt:hover,.base__opt:hover,.icon-btn:hover{filter:brightness(1.05)}
 .btn:active,.chip:active,.linesw__btn:active,.share__opt:active,.base__opt:active,.icon-btn:active{transform:translateY(1px) scale(.98);filter:brightness(.96)}
@@ -579,11 +579,11 @@ img[loading="lazy"].is-in{opacity:1}
 /* ---------- studio mode (the customers' home, main domain) ---------- */
 .head--studio{padding-bottom:18px}
 .head--studio .hero__bar{margin-bottom:6px;min-height:52px}
-.brand--studio{font-size:17px;font-weight:800;color:var(--ink);text-decoration:none;min-height:44px}
-.brand--studio svg{width:24px;height:34px}
-.coin-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:1.5px solid #E2BC63;background:var(--surface);color:#5B3F0C;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(20,30,28,.08)}
+.brand--studio{font-family:var(--display);font-size:22px;font-weight:800;color:var(--ink);text-decoration:none;min-height:44px;gap:10px}
+.brand--studio svg{width:34px;height:48px}
+.coin-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.85);background-color:rgba(255,255,255,.68);background-image:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(214,166,92,.14) 100%);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);color:#5B3F0C;font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(10,32,42,.06),0 6px 16px rgba(10,32,42,.13);transition:transform .14s var(--ease),filter .14s var(--ease)}
 .coin-pill__ico,.wallet__coin{display:inline-flex}.coin-pill__ico svg{width:20px;height:20px}
-.coin-pill:active{transform:scale(.97)}
+.coin-pill:hover{filter:brightness(1.04)}.coin-pill:active{transform:translateY(1px) scale(.98)}
 .studio{display:grid;gap:12px;padding-top:6px}
 .studio__title{font-family:var(--display);font-weight:800;font-size:clamp(25px,6.8vw,40px);line-height:1.4;color:var(--ink);text-wrap:balance}
 .studio__tag{font-size:15px;line-height:1.9;color:var(--ink-2);max-width:52ch}
@@ -637,9 +637,10 @@ img[loading="lazy"].is-in{opacity:1}
 .look__pick{display:grid;gap:4px;padding:4px;border-radius:14px;border:2px solid transparent;background:var(--surface);font-size:12px;color:var(--ink-2);cursor:pointer}
 .look__pick img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
 .look__pick.is-on{border-color:var(--accent)}
-.acct-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+.acct-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.85);background-color:rgba(255,255,255,.65);background-image:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(10,32,42,.04) 100%);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);color:var(--ink);font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(10,32,42,.06),0 6px 16px rgba(10,32,42,.13);transition:transform .14s var(--ease),filter .14s var(--ease)}
+.acct-chip:hover{filter:brightness(1.04)}.acct-chip:active{transform:translateY(1px) scale(.98)}
 .acct-chip svg{width:18px;height:18px;color:var(--accent)}
-.acct-chip--in{background:var(--accent-soft,#E4F1EC);border-color:transparent}
+.acct-chip--in{background-color:rgba(211,233,230,.72);background-image:linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(12,107,107,.08) 100%);border-color:rgba(255,255,255,.9);color:var(--accent-ink)}
 .acct-chip span{max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .head--account .wrap{max-width:480px}
 .account{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:14px;justify-items:stretch;margin:10px auto 0;max-width:480px;width:100%;padding:26px 20px 22px;text-align:center}
@@ -668,10 +669,26 @@ img[loading="lazy"].is-in{opacity:1}
 .signin-sheet .signin__perks{margin-top:8px}
 
 @media (min-width:900px){
- .studio{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"title proof" "tag proof" "wallet proof" "cta proof" "ai proof" "gift proof";column-gap:48px;align-items:start;align-content:start}
- .studio>.studio__title{grid-area:title;font-size:44px}.studio>.studio__tag{grid-area:tag}.studio>.wallet{grid-area:wallet}.studio>.studio__cta{grid-area:cta}.studio>.studio__ai{grid-area:ai;margin-top:4px}.studio>.studio__gift{grid-area:gift}.studio>.featured{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
- .studio>.proof{grid-area:proof;align-self:center}.proof__pair{max-width:none}.proof__img{max-height:340px}
+ .studio{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"copy proof";column-gap:44px;align-items:center}
+ .studio__copy{grid-area:copy;display:grid;gap:16px;align-content:center;justify-items:start}
+ .studio__copy .studio__title{font-size:clamp(30px,3.4vw,42px);line-height:1.3;margin:0}
+ .studio__copy .studio__tag{font-size:15.5px;line-height:1.85;color:var(--ink-2);max-width:44ch;margin:0}
+ .studio__copy .studio__cta{margin-top:4px}
+ .studio__copy .studio__ai{margin-top:4px;width:100%}
+ .studio>.featured,.studio>.studio-story{grid-column:1/-1}.studio>.album,.studio>.trend{grid-column:1/-1;margin-top:18px}
+ .studio>.hero-slider,.studio>.proof{grid-area:proof;align-self:center}.proof__pair{max-width:none}.proof__img{max-height:340px}
 }
+.studio__copy{display:grid;gap:14px;align-content:start}
+@media(max-width:899px){.studio__copy{justify-items:center;text-align:center}.studio__copy .studio__ai{text-align:start}}
+@media(max-width:440px){
+ .hero__bar{flex-wrap:wrap;gap:8px}
+ .brand--studio{font-size:19px;gap:8px}.brand--studio svg{width:28px;height:40px}
+ .hero__tools{gap:6px}
+ .acct-chip,.coin-pill{min-height:40px;padding:0 10px;font-size:12.5px}
+ .hs-tabs{gap:4px}.hs-tab{font-size:11.5px;padding:4px 3px;min-height:34px}
+ .linesw__btn{font-size:12px;padding:6px 4px;gap:4px}.linesw__btn svg{width:19px;height:19px}
+}
+@media(max-width:360px){.linesw__btn svg{display:none}}
 /* While the start button is on screen the dock would repeat it (and cover it on small phones). */
 body.cta-on-screen #dock{transform:translateY(130%);opacity:0;pointer-events:none}
 #dock{transition:transform .25s var(--ease,ease),opacity .2s}
@@ -799,18 +816,70 @@ body.is-studio .result-actions>:last-child:nth-child(odd){grid-column:1/-1}
 .creport p{margin:0;font-size:14.5px;line-height:1.95}
 .creport ul{margin:0;padding:0 18px 0 0;display:grid;gap:4px;font-size:13.5px;line-height:1.85}
 .creport .avoid li{color:var(--warn)}
-.studio__ai{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px 16px;border-radius:var(--r);border:1px solid #CFE3D9;background:linear-gradient(135deg,#E6F2EC,#FBF3E3);color:var(--ink);font:inherit;cursor:pointer;min-height:64px;box-shadow:0 6px 20px rgba(11,92,70,.08)}
-.studio__ai b{display:block;font-size:15px;line-height:1.6}.studio__ai small{display:block;font-size:12.5px;line-height:1.8;color:var(--ink-2)}
-.studio__ai-ico{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}.studio__ai-ico svg{width:22px;height:22px}
+.studio__ai{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:16px 18px;border-radius:var(--r-lg,22px);border:1px solid rgba(12,107,107,.22);background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(235,246,243,.78));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);color:var(--ink);font:inherit;cursor:pointer;min-height:68px;box-shadow:var(--lift);transition:transform .16s var(--ease),border-color .16s var(--ease)}
+.studio__ai:hover{border-color:var(--accent);transform:translateY(-1px)}
+.studio__ai b{display:block;font-size:15px;line-height:1.6;color:var(--ink)}.studio__ai small{display:block;font-size:12.5px;line-height:1.8;color:var(--ink-2)}
+.studio__ai-ico{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--accent-ink));color:#fff;box-shadow:0 8px 18px -6px rgba(12,107,107,.45)}.studio__ai-ico svg{width:22px;height:22px}
 .studio__ai-go{margin-inline-start:auto;color:var(--accent)}.studio__ai-go svg{width:20px;height:20px}
 .studio__ai:focus-visible{outline:3px solid #054b3c;outline-offset:3px}
+.story-top{position:sticky;top:0;z-index:45;background:linear-gradient(90deg,#083A3B,#0E5455 50%,#083A3B);color:#fff;border-bottom:1px solid rgba(214,166,92,.35);box-shadow:0 6px 20px rgba(4,24,22,.18)}
+.story-top__in{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:6px 14px;font-size:13px}
+.story-top__btn{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px 6px}
+.story-top__badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(214,166,92,.22);border:1px solid rgba(214,166,92,.55);color:#F7DCA0;font-weight:800;font-size:12px;white-space:nowrap}
+.story-top__txt{font-weight:600;color:rgba(255,255,255,.94);text-align:start}
+.story-top__go{color:#F7DCA0;font-weight:800;white-space:nowrap}
+@media (max-width:560px){.story-top__in{justify-content:space-between;font-size:12px}.story-top__badge{display:none}}
+/* ---------- studio cinematic backdrop, hero slider, storytelling & rich footer ---------- */
+body.is-studio{background:#FCF3EB}
+body.is-studio .steps{top:45px}
+.studio-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.studio-bg__layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.1s var(--ease),transform 1.4s var(--ease);filter:saturate(1.05)}
+.studio-bg__layer.is-on{opacity:1;transform:scale(1)}
+.studio-bg__veil{position:absolute;inset:0;background:radial-gradient(ellipse 80% 65% at 50% 35%,rgba(252,243,235,.42) 0%,rgba(252,243,235,.58) 65%,rgba(232,237,235,.72) 100%),linear-gradient(180deg,rgba(252,243,235,.32) 0%,rgba(252,243,235,.50) 50%,rgba(232,237,235,.72) 100%)}
+.hero-slider{display:grid;gap:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:var(--r-lg,26px);padding:14px;box-shadow:var(--lift);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.hs-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hs-tab{min-height:38px;padding:4px 6px;border-radius:999px;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .14s var(--ease),filter .14s var(--ease)}
+.hs-stage{position:relative}
+.hs-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
+.hs-cap{display:grid;gap:2px;min-width:0}
+.hs-cap b{font-size:14px;color:var(--ink)}.hs-cap small{font-size:12px;color:var(--muted)}
+.hs-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.hs-arrow{width:36px;height:36px;border-radius:50%;color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:16px}
+.hs-dots{display:flex;justify-content:center;gap:6px}
+.hs-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .2s var(--ease),background-color .2s}
+.hs-dot.is-on{width:20px;background:var(--accent)}
+.studio-story{margin-top:26px;padding:22px 20px;border-radius:var(--r-lg,26px);background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(232,237,235,.72));border:1px solid rgba(255,255,255,.85);box-shadow:var(--lift);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.studio-story__head{text-align:center;margin-bottom:18px}
+.studio-story__head h2{font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink)}
+.studio-story__head p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.story-cards{display:grid;gap:14px}
+@media(min-width:740px){.story-cards{grid-template-columns:repeat(3,1fr)}}
+.story-card{display:grid;gap:8px;align-content:start;padding:16px;border-radius:var(--r);background:rgba(255,255,255,.76);border:1px solid var(--line-2)}
+.story-card__top{display:flex;align-items:center;gap:10px}
+.story-card__num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:16px;color:#fff;flex:none;background:linear-gradient(150deg,#17B48B 0%,#0A8F6C 48%,#074C4D 100%);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(4,36,30,.35),0 8px 18px -6px rgba(6,143,108,.5);text-shadow:0 1px 1px rgba(3,45,36,.35)}
+.story-card h3{font-size:15px;font-weight:800;color:var(--ink)}
+.story-card p{font-size:13px;line-height:1.85;color:var(--ink-2)}
+.site-footer--studio{position:relative;overflow:hidden;margin-top:36px;padding:36px 22px 110px;border-radius:var(--r-lg,26px) var(--r-lg,26px) 0 0;background:linear-gradient(168deg,#FFFFFF 0%,#F4FBF8 48%,#E4F3EC 100%);border-top:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 -12px 34px -24px rgba(10,32,42,.22);color:var(--ink-2)}
+.sf-orn{position:absolute;inset-inline-start:-70px;bottom:-70px;width:240px;height:240px;opacity:.14;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 30%,var(--accent) 30% 34%,transparent 34%)}
+.sf-grid{position:relative;z-index:1;display:grid;gap:24px;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.sf-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.sf-grid{grid-template-columns:1fr}}
+.sf-brand{display:grid;gap:10px;align-content:start}
+.sf-logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink)}
+.sf-logo svg{width:28px;height:40px}
+.sf-brand p{font-size:13px;line-height:1.9;color:var(--muted);max-width:30ch}
+.sf-col h3{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:10px}
+.sf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sf-col a,.sf-col button{display:inline-flex;align-items:center;gap:6px;min-height:34px;border:0;background:transparent;padding:0;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer;text-align:start;text-decoration:none}
+.sf-col a:hover,.sf-col button:hover{color:var(--accent-ink)}
+.sf-legal{position:relative;z-index:1;margin-top:24px;padding-top:16px;border-top:1px solid var(--line-2);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
 .consult-card__free{display:inline-block;margin-top:4px;font-weight:800;color:var(--accent-ink,#0b5c46)}
 .csub{margin:6px 0 0;font-size:15px}
 .xlist{display:grid;gap:10px}
 .xopt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .xopt:hover{border-color:var(--accent)}.xopt:disabled{opacity:.6;cursor:progress}
 .xopt__shape{flex:0 0 auto;border:2px solid var(--accent);border-radius:6px;background:var(--accent-soft,#E4F1EC)}
-.xopt__shape--photo{width:30px;height:38px}.xopt__shape--story,.xopt__shape--reels,.xopt__shape--tiktok{width:24px;height:42px}.xopt__shape--profile{width:36px;height:36px;border-radius:50%}
+.xopt__shape--photo,.xopt__shape--post{width:30px;height:38px}.xopt__shape--story,.xopt__shape--reels,.xopt__shape--tiktok{width:24px;height:42px}.xopt__shape--profile{width:36px;height:36px;border-radius:50%}
 .xopt__txt{display:grid;gap:2px}.xopt__txt b{font-size:15px}.xopt__txt small{font-size:12.5px;color:var(--muted)}
 .xopt__price{margin-inline-start:auto;font-size:12.5px;font-weight:800;color:#6B4A0E;background:#F4E6CC;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .xclean{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--surface-2);cursor:pointer}
@@ -1338,26 +1407,124 @@ function pickCompare(first){
  }
  draw();openSheet(panel);
 }
+function initStudioBackdrop(){
+ if($('#studioBg'))return;
+ var imgs=['/landing/salon-film-01.webp','/landing/salon-film-02.webp','/landing/salon-film-03.webp'];
+ var layers=imgs.map(function(src,i){return el('img',{class:'studio-bg__layer'+(i===0?' is-on':''),src:src,alt:'',loading:i===0?'eager':'lazy',decoding:'async'})});
+ var bg=el('div',{id:'studioBg',class:'studio-bg','aria-hidden':'true'},layers.concat([el('div',{class:'studio-bg__veil'})]));
+ document.body.prepend(bg);
+ var cur=0;
+ function sync(){
+  var y=window.pageYOffset||0,h=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  var idx=Math.min(layers.length-1,Math.floor((y/h)*layers.length));
+  if(idx!==cur){cur=idx;layers.forEach(function(l,i){l.classList.toggle('is-on',i===cur)})}
+ }
+ window.addEventListener('scroll',sync,{passive:true});
+}
+function studioStorySection(){
+ return el('section',{id:'studioStory',class:'studio-story','aria-label':'آینه چطور کار می‌کند'},[
+  el('div',{class:'studio-story__head'},[
+   el('h2',{text:'در ۳ قدم ساده، قبل از آرایشگاه مطمئن شو'}),
+   el('p',{text:'بدون نیاز به نصب برنامه؛ همهٔ مدل‌ها روی عکس واقعی خودت ساخته می‌شوند.'})
+  ]),
+  el('div',{class:'story-cards'},[
+   el('article',{class:'story-card'},[
+    el('div',{class:'story-card__top'},[el('span',{class:'story-card__num',text:'۱'}),el('h3',{text:'عکست را بگذار'})]),
+    el('p',{text:'یک سلفی ساده یا عکس از دست و چشمت بگیر. عکست کاملاً خصوصی می‌ماند و برای هیچ آرایشگاهی فرستاده نمی‌شود.'})
+   ]),
+   el('article',{class:'story-card'},[
+    el('div',{class:'story-card__top'},[el('span',{class:'story-card__num',text:'۲'}),el('h3',{text:'مدل یا رنگ دلخواهت را بچین'})]),
+    el('p',{text:'از میان ترندهای واقعی ۲۰۲۶ انتخاب کن، رنگ مویت را عوض کن یا حتی اسکرین‌شات مدلی که در اینستاگرام دیده‌ای را امتحان کن.'})
+   ]),
+   el('article',{class:'story-card'},[
+    el('div',{class:'story-card__top'},[el('span',{class:'story-card__num',text:'۳'}),el('h3',{text:'مقایسه کن و ذخیره کن'})]),
+    el('p',{text:'نتیجه را قبل و بعد مقایسه کن، با مشاور هوشمند آینه بهترین گزینه را پیدا کن و با قاب آینه در شبکه‌های اجتماعی به اشتراک بگذار.'})
+   ])
+  ])
+ ]);
+}
+function studioFooter(){
+ var metaBiz=document.querySelector('meta[name="ayneh-biz"]');
+ var bizUrl=(metaBiz&&metaBiz.content)||'https://business.ayneh-salon.site';
+ var f=$('#foot');if(!f)return;
+ f.className='site-footer--studio';f.removeAttribute('style');
+ var goSvc=function(k){return function(){if(state.line!==k)switchLine(k,{silent:true});go(state.original?2:1);var target=$('#steps')||$('#flow');if(target)target.scrollIntoView({behavior:'smooth'})}};
+ f.replaceChildren(
+  el('span',{class:'sf-orn','aria-hidden':'true'}),
+  el('div',{class:'sf-grid'},[
+   el('div',{class:'sf-brand'},[
+    el('a',{class:'sf-logo',href:'/'},[el('span',{html:MARK}),el('span',{text:'آینه'})]),
+    el('p',{text:'مدل مو، رنگ مو، ناخن و مژه؛ روی عکس واقعی خودت، قبل از اینکه بروی آرایشگاه.'})
+   ]),
+   el('nav',{class:'sf-col','aria-label':'خدمات'},[
+    el('h3',{text:'خدمات آینه'}),
+    el('ul',{},[
+     el('li',{},[el('button',{type:'button',text:'مدل مو',onclick:goSvc('hair')})]),
+     el('li',{},[el('button',{type:'button',text:'رنگ مو',onclick:goSvc('color')})]),
+     el('li',{},[el('button',{type:'button',text:'طراحی ناخن',onclick:goSvc('nails')})]),
+     el('li',{},[el('button',{type:'button',text:'اکستنشن و لیفت مژه',onclick:goSvc('lashes')})])
+    ])
+   ]),
+   el('nav',{class:'sf-col','aria-label':'دسترسی سریع'},[
+    el('h3',{text:'امکانات'}),
+    el('ul',{},[
+     el('li',{},[el('button',{type:'button',text:'مشاور زیبایی هوشمند',onclick:startConsult})]),
+     el('li',{},[el('button',{type:'button',text:'دریافت ۱۰۰ سکهٔ هدیه استوری',onclick:openStoryReward})]),
+     el('li',{},[el('button',{type:'button',text:'کیف سکه و پروفایل',onclick:openWallet})]),
+     el('li',{},[el('a',{href:bizUrl,text:'ورود آرایشگاه‌ها و سالن‌ها'})])
+    ])
+   ]),
+   el('div',{class:'sf-col'},[
+    el('h3',{text:'پشتیبانی'}),
+    el('ul',{},[
+     el('li',{},[el('a',{href:'tel:09933773515',dir:'ltr',text:'0993 377 3515'})]),
+     el('li',{},[el('a',{href:'https://t.me/+989933773515',target:'_blank',rel:'noopener',text:'پشتیبانی تلگرام'})]),
+     el('li',{},[el('a',{href:'https://wa.me/989933773515',target:'_blank',rel:'noopener',text:'پشتیبانی واتس‌اپ'})])
+    ])
+   ])
+  ]),
+  el('div',{class:'sf-legal'},[
+   el('p',{text:'شبیه‌سازی پیشنهادی است و اجرای دقیق آرایشگر را تضمین نمی‌کند. عکس‌های شما کاملاً خصوصی می‌مانند.'}),
+   el('span',{text:'© ۱۴۰۵ آینه'})
+  ])
+ );
+}
 function renderStudioHead(){
  document.body.classList.add('is-studio');
+ initStudioBackdrop();
  var head=$('#head');head.classList.add('head--studio');
- var foot=$('#foot');if(foot)foot.textContent='نتیجه یک پیش‌نمایش پیشنهادی است و اجرای دقیق آرایشگر را تضمین نمی‌کند. '+STUDIO_PRIVACY;
+ studioFooter();
+ var topBan=$('#storyTopBanner');
+ if(!topBan){
+  topBan=el('div',{id:'storyTopBanner',class:'story-top'},[
+   el('div',{class:'wrap story-top__in'},[
+    el('button',{class:'story-top__btn',type:'button',onclick:openStoryReward},[
+     el('span',{class:'story-top__badge',text:'✨ هدیهٔ استوری'}),
+     el('span',{class:'story-top__txt',text:'عکست رو استوری کن، '+fa(STORY_COINS)+' سکهٔ هدیه بگیر'}),
+     el('span',{class:'story-top__go',text:'دریافت جایزه ←'})
+    ])
+   ])
+  ]);
+  head.parentNode.insertBefore(topBan,head);
+ }
  var pill=el('button',{class:'coin-pill',type:'button',onclick:openWallet,title:'کیف سکه'},[el('span',{class:'coin-pill__ico',html:COIN}),el('span',{id:'coinPill',text:'کیف سکه'})]);
  var bar=el('div',{class:'hero__bar'},[el('a',{class:'brand brand--studio',href:'/','aria-label':'آینه، صفحهٔ اصلی',html:MARK+'<span>آینه</span>'}),el('div',{class:'hero__tools'},[accountChip(),pill])]);
  var body=el('div',{class:'studio'},[
-  el('h1',{class:'studio__title',text:'روی عکس خودت ببین چی بهت میاد'}),
-  el('p',{class:'studio__tag',text:'مدل مو، رنگ مو، ناخن و مژه؛ قبل از اینکه بری آرایشگاه. بدون نصب، فقط با یه عکس.'}),
-  el('button',{class:'studio__ai',type:'button',onclick:startConsult},[el('span',{class:'studio__ai-ico',html:ICO.spark}),el('span',{},[el('b',{text:'نمی‌دونی چی بهت میاد؟ هوش مصنوعی تحلیلت می‌کنه'}),el('small',{text:'فرم صورت، رنگ پوست و موهات رو مثل یک استایلیست بررسی می‌کنیم و بهترین مدل‌ها رو با عکس نشونت می‌دیم · اولین تحلیل رایگان'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})]),
+  el('div',{class:'studio__copy'},[
+   el('h1',{class:'studio__title',text:'روی عکس خودت ببین چی بهت میاد'}),
+   el('p',{class:'studio__tag',text:'مدل مو، رنگ مو، ناخن و مژه؛ قبل از اینکه بری آرایشگاه. بدون نصب، فقط با یه عکس.'}),
+   /* One tap to the photo picker (the gesture opens it on iOS too); with a photo already in, straight to the choices. */
+   el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
+   el('button',{class:'studio__ai',type:'button',onclick:startConsult},[el('span',{class:'studio__ai-ico',html:ICO.spark}),el('span',{},[el('b',{text:'نمی‌دونی چی بهت میاد؟ هوش مصنوعی تحلیلت می‌کنه'}),el('small',{text:'فرم صورت، رنگ پوست و موهات رو مثل یک استایلیست بررسی می‌کنیم و بهترین مدل‌ها رو با عکس نشونت می‌دیم · اولین تحلیل رایگان'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})])
+  ]),
   studioProof(),
-  el('div',{class:'wallet',id:'wallet','aria-live':'polite'},[el('div',{class:'skel',style:'height:56px;border-radius:16px'})]),
-  /* One tap to the photo picker (the gesture opens it on iOS too); with a photo already in, straight to the choices. */
-  el('button',{class:'btn btn--primary btn--lg studio__cta',type:'button',onclick:function(){track('cta','studio');if(state.original){go(2);return}go(1);var p=$('#pick');if(p)p.click()},html:ICO.camera+'<span>'+(state.original?'ادامه با همین عکس':'شروع با عکس خودم')+'</span>'}),
-  el('button',{class:'studio__ai studio__gift',type:'button',onclick:openStoryReward},[el('span',{class:'studio__ai-ico',html:ICO.instagram}),el('span',{},[el('b',{text:'عکست رو استوری کن، '+fa(STORY_COINS)+' سکهٔ هدیه بگیر'}),el('small',{text:'عکس آینه‌ات رو با لینک سایت استوری کن و اسکرین‌شاتش رو بفرست؛ هوش مصنوعی بررسی می‌کنه و سکه‌ها خودکار به کیفت اضافه می‌شه.'})]),el('span',{class:'studio__ai-go',html:ICO.arrow})]),
   el('section',{class:'trend',id:'trend','aria-label':'ترندهای این هفته'}),
   el('section',{class:'featured',id:'featured','aria-label':'سالن‌های پیشنهادی آینه',hidden:true}),
   el('section',{class:'album',id:'album','aria-label':'آلبوم من',hidden:true})
  ]);
  head.replaceChildren(el('div',{class:'wrap'},[bar,body]));
+ var mainEl=$('#main'),footEl=$('#foot');
+ if(mainEl&&footEl&&!$('#studioStory')){mainEl.insertBefore(studioStorySection(),footEl)}
  drawTrend();loadTrend().then(drawTrend);loadSaves().then(drawTrend);loadFeatured();
  paintWallet(false);watchCta();
  /* Signed in on this browser before? Ask once, so her name and gift line are right from the start. */
@@ -1365,9 +1532,13 @@ function renderStudioHead(){
  drawAlbum();
 }
 
-/* «ترند این هفته»: the looks tried and liked most lately, across every service (a curated start
-   until there are enough tries). A tap opens that look in its own tab, ready for her photo. */
-var TREND_SEED=['hair:1','hair:2','hair:8','hair:21','hair:25','hair:26','hair:14','hair:36','hair:4','hair:9','color:4','color:3','color:9','color:13','color:23','color:34','color:24','color:14','color:28','nails:7','nails:8','nails:4','nails:20','nails:29','nails:31','nails:21','nails:36','nails:5','lashes:5','lashes:4','lashes:7','lashes:11','lashes:15','lashes:16','lashes:1','lashes:12'];
+/* «ترند این هفته» — دقیقاً ۷ ترند واقعی و به‌روز برای هر سرویس */
+var TREND_SEED=[
+ 'hair:1','hair:21','hair:22','hair:8','hair:15','hair:3','hair:12',
+ 'color:13','color:1','color:2','color:11','color:14','color:27','color:19',
+ 'nails:29','nails:5','nails:19','nails:8','nails:26','nails:2','nails:7',
+ 'lashes:4','lashes:15','lashes:5','lashes:9','lashes:10','lashes:7','lashes:11'
+];
 function trendItems(line){
  var seen={},out=[];
  Object.keys(trend.score||{}).filter(function(k){return !line||k.indexOf(line+':')===0}).sort(function(a,b){return trend.score[b]-trend.score[a]}).concat(TREND_SEED.filter(function(k){return !line||k.indexOf(line+':')===0})).forEach(function(k){if(seen[k])return;var it=itemOf(k);if(!it||!LINES.label[it.line])return;seen[k]=1;out.push(it)});
@@ -1375,12 +1546,12 @@ function trendItems(line){
 }
 function drawTrend(){
  var box=$('#trend');if(!box)return;
- var L=state.line,items=trendItems(L).slice(0,12);if(!items.length){box.hidden=true;return}
+ var L=state.line,items=trendItems(L).slice(0,7);if(!items.length){box.hidden=true;return}
  box.hidden=false;
  /* One service at a time: the same one as the service tabs right below. */
- box.replaceChildren(el('div',{class:'album__head'},[el('h2',{html:'<span class="trend__ico">'+ICO.fire+'</span>ترند '+LINE_WORDS[L]}),el('span',{text:'پرطرفدارترین‌های این هفته'})]),
+ box.replaceChildren(el('div',{class:'album__head'},[el('h2',{html:'<span class="trend__ico">'+ICO.fire+'</span>ترند '+LINE_WORDS[L]}),el('span',{text:'۷ مدل پرطرفدار'})]),
   el('div',{class:'trend__strip'},items.map(function(it){var key=it.line+':'+it.i;
-   var b=el('button',{class:'trend__item',type:'button','aria-label':it.name+' · '+LINES.label[it.line],onclick:function(){openTrend(it)}},[el('img',{src:it.img,alt:'',loading:'lazy',decoding:'async'}),el('span',{class:'trend__name',text:it.name})]);
+   var b=el('button',{class:'trend__item',type:'button','aria-label':it.name+' · '+LINES.label[it.line],onclick:function(){openTrend(it)}},[el('img',{src:it.img,alt:'',loading:'eager',decoding:'async'}),el('span',{class:'trend__name',text:it.name})]);
    var w=el('div',{class:'trend__wrap'},[b,reactBtns(key)]);b.querySelector('img').addEventListener('error',function(){w.remove()});return w})));
 }
 function openTrend(it){
@@ -1390,14 +1561,43 @@ function openTrend(it){
  if(state.original){go(2);setTimeout(scrollToBuild,80)}
  else{go(1);renderFlow();focusFlow();toast('عکست را بگذار تا «'+it.name+'» را روی خودت ببینی')}
 }
-/* Proof before the first tap: a real before/after of the chosen service (the landing's sample pair). */
+/* Hero interactive slider with a dedicated slide & before/after comparison per service */
 var PROOF={hair:['style','مدل مو'],color:['color','رنگ مو'],nails:['nails','ناخن'],lashes:['lashes','مژه']};
+var PROOF_SLIDES=[
+ {line:'hair',file:'style',label:'مدل مو',title:'کوتاهی و مدل موی جدید روی چهرهٔ خودت',sub:'فرم صورت و موهات را قبل از قیچی ببین'},
+ {line:'color',file:'color',label:'رنگ مو',title:'تست رنگ و بالیاژ بدون آسیب به مو',sub:'از اسپرسو و چری‌کولا تا بلوند عسلی'},
+ {line:'nails',file:'nails',label:'ناخن',title:'طرح و فرم ناخن روی دست خودت',sub:'شیشه‌ای، کت‌آی، نود روسی یا میکروفرنچ'},
+ {line:'lashes',file:'lashes',label:'مژه',title:'اکستنشن و لیفت مژه کاملاً طبیعی',sub:'وت‌لش، مانگا، ویسپی و قهوه‌ای'}
+];
 function studioProof(){
- var p=PROOF[state.line]||PROOF.hair,src=function(k){return '/landing/demo-'+p[0]+'-'+k+'.webp'};
- var slider=compareSlider(src('before'),src('after'),['نمونه، قبل','نمونه، بعد از '+p[1]]);
- slider.classList.add('compare--hero');
- /* One gentle sweep so the slider explains itself; not with reduced motion. */
- return el('figure',{class:'proof'},[slider,el('figcaption',{text:'یک نمونه از '+p[1]+' با آینه · خط وسط را بکش'})]);
+ var cur=PROOF_SLIDES.findIndex(function(s){return s.line===state.line});if(cur<0)cur=0;
+ var box=el('div',{class:'hero-slider',role:'region','aria-label':'نمونهٔ خدمات آینه'});
+ var tabs=el('div',{class:'hs-tabs'}),stage=el('div',{class:'hs-stage'}),cap=el('div',{class:'hs-cap'}),dots=el('div',{class:'hs-dots'});
+ var timer=null,paused=false;
+ function stopAuto(){paused=true;if(timer){clearInterval(timer);timer=null}}
+ function show(idx){
+  cur=(idx+PROOF_SLIDES.length)%PROOF_SLIDES.length;
+  var s=PROOF_SLIDES[cur],src=function(k){return '/landing/demo-'+s.file+'-'+k+'.webp'};
+  var slider=compareSlider(src('before'),src('after'),['نمونه، قبل','نمونه، بعد از '+s.label]);
+  slider.classList.add('compare--hero');
+  slider.addEventListener('pointerdown',stopAuto,{once:true});
+  stage.replaceChildren(slider);
+  cap.replaceChildren(el('b',{text:s.title}),el('small',{text:s.sub}));
+  Array.prototype.forEach.call(tabs.children,function(b,i){b.classList.toggle('is-on',i===cur);b.setAttribute('aria-pressed',String(i===cur))});
+  Array.prototype.forEach.call(dots.children,function(d,i){d.classList.toggle('is-on',i===cur)});
+ }
+ PROOF_SLIDES.forEach(function(s,i){
+  tabs.append(el('button',{class:'hs-tab chip',type:'button',text:s.label,onclick:function(){stopAuto();show(i);if(state.line!==s.line)switchLine(s.line,{silent:true})}}));
+  dots.append(el('button',{class:'hs-dot',type:'button','aria-label':'اسلاید '+s.label,onclick:function(){stopAuto();show(i)}}));
+ });
+ var prev=el('button',{class:'hs-arrow icon-btn',type:'button','aria-label':'اسلاید قبلی',text:'‹',onclick:function(){stopAuto();show(cur-1)}});
+ var next=el('button',{class:'hs-arrow icon-btn',type:'button','aria-label':'اسلاید بعدی',text:'›',onclick:function(){stopAuto();show(cur+1)}});
+ box.append(tabs,stage,el('div',{class:'hs-foot'},[cap,el('div',{class:'hs-ctrl'},[prev,next])]),dots);
+ show(cur);
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  timer=setInterval(function(){if(!box.isConnected){clearInterval(timer);return}if(!paused)show(cur+1)},5500);
+ }
+ return box;
 }
 /* What «بساز» costs, on the button itself (studio): her gift first, then 25 coins. */
 var giftOut=false;
@@ -1412,12 +1612,13 @@ function paintWallet(force){
 }
 function drawWallet(d){
  if(studio()&&!accountMode()&&state.step===2)setTimeout(renderDock,0);
- var w=$('#wallet'),pill=$('#coinPill');if(!w)return;
+ var w=$('#wallet'),pill=$('#coinPill');
  var free=d.free&&!giftOut?d.free.left:0,coins=d.own?d.own.coins||0:0,per=d.image_coins||25,imgs=Math.floor(coins/per);
  /* A newcomer's pill shows what she has (her gift), never an empty «۰ سکه». */
  /* Signed out, the numbers belong to no one yet: a plain promise, real numbers after sign-in. */
- if(state.pub.otp&&!state.verified){if(pill)pill.textContent='کیف سکه';w.replaceChildren(el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:'۲ عکس اول رایگانه'}),el('small',{text:'برای حساب‌های تازه؛ ثبت‌نام فقط با شمارهٔ موبایل، بدون رمز. بعدش هر عکس '+fa(per)+' سکه ('+fa(d.image_price||50000)+' تومان).'})])]));return}
+ if(state.pub.otp&&!state.verified){if(pill)pill.textContent='کیف سکه';if(w)w.replaceChildren(el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:'۲ عکس اول رایگانه'}),el('small',{text:'برای حساب‌های تازه؛ ثبت‌نام فقط با شمارهٔ موبایل، بدون رمز. بعدش هر عکس '+fa(per)+' سکه ('+fa(d.image_price||50000)+' تومان).'})])]));return}
  if(pill)pill.textContent=coins<=0&&free>0?fa(free)+' عکس هدیه':fa(coins)+' سکه';
+ if(!w)return;
  var rows=[];
  if(free>0)rows.push(el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:free>=((d.free&&d.free.per)||2)?fa(free)+' عکس اول رایگانه':fa(free)+' عکس هدیه برایت مانده'}),el('small',{text:(state.pub.otp&&!state.verified?'فقط با تأیید شمارهٔ موبایل؛ بدون رمز. ':'')+'بعدش هر عکس '+fa(per)+' سکه ('+fa(d.image_price||50000)+' تومان).'})])]));
  var main=el('div',{class:'wallet__main'},[
@@ -2163,14 +2364,55 @@ function softBackdrop(g,img,W,H){
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t,0,0,W,H);
 }
 // The templates. The result itself is never re-generated, filtered or retouched: it is drawn
-// large inside Ayneh's arched mirror frame with a glass footer card for social sharing.
+// inside a tall 3D arched Ayneh mirror with a metallic bevel and glass footer card.
 var TEMPLATES={
- story:{label:'قالب استوری اینستاگرام',short:'استوری اینستاگرام',W:1080,H:1920,top:155,bottom:175,side:46,suffix:'story'},
- reels:{label:'قالب ریلز اینستاگرام',short:'ریلز اینستاگرام',W:1080,H:1920,top:155,bottom:255,side:52,suffix:'reels'},
- tiktok:{label:'قالب تیک‌تاک',short:'تیک‌تاک',W:1080,H:1920,top:165,bottom:285,side:58,suffix:'tiktok'},
+ photo:{label:'عکس نتیجه با قاب آینه',short:'عکس نتیجه',W:1080,H:1560,top:80,bottom:105,side:64,suffix:'photo'},
+ post:{label:'قالب پست اینستاگرام',short:'پست اینستاگرام',W:1080,H:1350,top:64,bottom:92,side:108,suffix:'post'},
+ story:{label:'قالب استوری اینستاگرام',short:'استوری اینستاگرام',W:1080,H:1920,top:135,bottom:155,side:54,suffix:'story'},
+ reels:{label:'قالب ریلز اینستاگرام',short:'ریلز اینستاگرام',W:1080,H:1920,top:135,bottom:235,side:58,suffix:'reels'},
+ tiktok:{label:'قالب تیک‌تاک',short:'تیک‌تاک',W:1080,H:1920,top:145,bottom:265,side:62,suffix:'tiktok'},
  profile:{label:'تصویر پروفایل',short:'تصویر پروفایل',W:1080,H:1080,square:true,suffix:'profile'}
 };
 var STORY_CAP={hair:'مدل موی جدید من',color:'رنگ موی جدید من',nails:'طرح ناخن جدید من',lashes:'مژهٔ جدید من'};
+function drawMirror3D(g,dx,dy,dw,dh,topR,botR){
+ var bd=20,inR=5;
+ // 1. Deep ambient drop shadow + 3D extruded metallic edge (bottom-left thickness)
+ g.save();
+ g.shadowColor='rgba(2,14,12,.72)';g.shadowBlur=76;g.shadowOffsetY=32;
+ g.fillStyle='#5C4319';
+ archRect(g,dx-bd-4,dy-bd+8,dw+bd*2+4,dh+bd*2+4,topR+bd,botR+bd);g.fill();
+ g.restore();
+ // 2. Metallic gold/brass mirror frame with diagonal specular gradient
+ g.save();
+ var mg=g.createLinearGradient(dx-bd,dy-bd,dx+dw+bd,dy+dh+bd);
+ mg.addColorStop(0,'#8A6A30');mg.addColorStop(.18,'#E5C687');mg.addColorStop(.32,'#FFF4D2');
+ mg.addColorStop(.52,'#BA8E40');mg.addColorStop(.75,'#755420');mg.addColorStop(.9,'#EBD094');mg.addColorStop(1,'#8C6B32');
+ g.fillStyle=mg;archRect(g,dx-bd,dy-bd,dw+bd*2,dh+bd*2,topR+bd,botR+bd);g.fill();
+ // Outer crisp rim highlight
+ g.strokeStyle='rgba(255,248,225,.65)';g.lineWidth=2;
+ archRect(g,dx-bd+1,dy-bd+1,dw+bd*2-2,dh+bd*2-2,topR+bd-1,botR+bd-1);g.stroke();
+ // 3. Inner pearl/cream bevel separating metal from glass
+ g.fillStyle='#F5EFE2';
+ archRect(g,dx-inR,dy-inR,dw+inR*2,dh+inR*2,topR+inR,botR+inR);g.fill();
+ g.strokeStyle='rgba(92,67,25,.42)';g.lineWidth=2;
+ archRect(g,dx-inR,dy-inR,dw+inR*2,dh+inR*2,topR+inR,botR+inR);g.stroke();
+ g.restore();
+}
+function drawMirrorGlassEffects(g,dx,dy,dw,dh,topR,botR){
+ g.save();archRect(g,dx,dy,dw,dh,topR,botR);g.clip();
+ // Inner recessed shadow at the top arch & sides for 3D depth
+ var topSh=g.createLinearGradient(dx,dy,dx,dy+44);
+ topSh.addColorStop(0,'rgba(5,22,20,.36)');topSh.addColorStop(1,'rgba(5,22,20,0)');
+ g.fillStyle=topSh;g.fillRect(dx,dy,dw,44);
+ // Subtle diagonal mirror glass sheen (never obscuring the face)
+ var sh=g.createLinearGradient(dx,dy,dx+dw*.75,dy+dh*.55);
+ sh.addColorStop(0,'rgba(255,255,255,.16)');sh.addColorStop(.28,'rgba(255,255,255,.04)');sh.addColorStop(.55,'rgba(255,255,255,0)');
+ g.fillStyle=sh;g.fillRect(dx,dy,dw,dh);
+ // Crisp inner glass highlight
+ g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=2.5;
+ archRect(g,dx+1.5,dy+1.5,dw-3,dh-3,Math.max(1,topR-1.5),Math.max(1,botR-1.5));g.stroke();
+ g.restore();
+}
 function templateBlob(id,key,clean){
  var T=TEMPLATES[key],o=storyOwner(),W=T.W,H=T.H;
  return Promise.all([loadImg(media(id)),(!clean?loadImg(o.logo||'/landing/ayneh-logo-lg.webp').catch(function(){return null}):Promise.resolve(null)),brandFonts()]).then(function(r){
@@ -2180,48 +2422,48 @@ function templateBlob(id,key,clean){
    var sq=Math.min(iw,ih),sx=(iw-sq)/2,sy=Math.max(0,Math.min(ih-sq,(ih-sq)*.3));
    g.drawImage(img,sx,sy,sq,sq,0,0,W,H);
    if(!clean){
-    var fg=g.createLinearGradient(0,H-240,0,H);fg.addColorStop(0,'rgba(7,40,36,0)');fg.addColorStop(1,'rgba(7,40,36,.65)');
+    var fg=g.createLinearGradient(0,H-240,0,H);fg.addColorStop(0,'rgba(7,40,36,0)');fg.addColorStop(1,'rgba(7,40,36,.68)');
     g.fillStyle=fg;g.fillRect(0,H-240,W,240);
-    g.save();g.strokeStyle='rgba(251,247,240,.55)';g.lineWidth=4;rrect(g,18,18,W-36,H-36,42);g.stroke();g.restore();
+    g.save();g.strokeStyle='rgba(230,198,135,.78)';g.lineWidth=6;rrect(g,16,16,W-32,H-32,44);g.stroke();g.restore();
     drawPlatformFooter(g,o,logo,W/2,H-78,740,92,true);
    }
    return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.94)});
   }
   softBackdrop(g,img,W,H);
-  var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(7,44,40,.76)');gr.addColorStop(.45,'rgba(10,64,58,.46)');gr.addColorStop(1,'rgba(5,32,29,.88)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  // Subtle Ayneh honey & glass glows
-  var glow1=g.createRadialGradient(W*.85,H*.12,20,W*.85,H*.12,540);glow1.addColorStop(0,'rgba(214,166,92,.22)');glow1.addColorStop(1,'rgba(214,166,92,0)');g.fillStyle=glow1;g.fillRect(0,0,W,H);
+  var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(6,38,34,.78)');gr.addColorStop(.45,'rgba(10,60,54,.44)');gr.addColorStop(1,'rgba(4,28,25,.90)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  var glow1=g.createRadialGradient(W*.85,H*.12,20,W*.85,H*.12,560);glow1.addColorStop(0,'rgba(214,166,92,.24)');glow1.addColorStop(1,'rgba(214,166,92,0)');g.fillStyle=glow1;g.fillRect(0,0,W,H);
   var glow2=g.createRadialGradient(W*.15,H*.85,20,W*.15,H*.85,520);glow2.addColorStop(0,'rgba(255,255,255,.10)');glow2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=glow2;g.fillRect(0,0,W,H);
-  var side=T.side||52,headH=118,footH=clean?0:146;
+  var side=T.side||58,headH=key==='post'?96:112,footH=clean?24:(key==='post'?142:152);
   var top=T.top+headH,bottom=T.bottom+footH;
-  var maxW=W-side*2,maxH=H-top-bottom,s2=Math.min(maxW/iw,maxH/ih),dw=Math.round(iw*s2),dh=Math.round(ih*s2);
+  var maxW=W-side*2,maxH=H-top-bottom;
+  // Tall vertical mirror proportions
+  var targetAspect=key==='post'?1.24:1.45;
+  var dw=Math.min(maxW,Math.round(maxH/targetAspect)),dh=Math.min(maxH,Math.round(dw*targetAspect));
   var dx=Math.round((W-dw)/2),dy=Math.round(top+(maxH-dh)/2);
-  var topR=Math.min(Math.round(dw*.34),Math.round(dh*.30)),botR=40,bd=9;
+  var topR=Math.round(dw*.46),botR=42;
   // Title & sample pill above the arch
   g.save();g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';
-  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.fillStyle='#FFFFFF';
-  g.font='800 52px Estedad, Vazirmatn, sans-serif';
-  g.fillText(STORY_CAP[state.line]||STORY_CAP.hair,W/2,T.top+46);
+  g.shadowColor='rgba(0,0,0,.38)';g.shadowBlur=18;g.fillStyle='#FFFFFF';
+  g.font='800 '+(key==='post'?46:52)+'px Estedad, Vazirmatn, sans-serif';
+  g.fillText(STORY_CAP[state.line]||STORY_CAP.hair,W/2,T.top+(key==='post'?32:42));
   g.shadowColor='transparent';
-  g.font='600 21px Vazirmatn, sans-serif';
-  var tag='نمونهٔ نمایشی',tw=g.measureText(tag).width+34,th=36,tx=(W-tw)/2,ty=T.top+66;
-  g.fillStyle='rgba(255,255,255,.12)';rrect(g,tx,ty,tw,th,18);g.fill();
-  g.strokeStyle='rgba(214,166,92,.45)';g.lineWidth=1;rrect(g,tx,ty,tw,th,18);g.stroke();
-  g.fillStyle='rgba(255,255,255,.88)';g.textBaseline='middle';g.fillText(tag,W/2,ty+th/2+1);
+  g.font='600 20px Vazirmatn, sans-serif';
+  var tag='نمونهٔ نمایشی',tw=g.measureText(tag).width+34,th=34,tx=(W-tw)/2,ty=T.top+(key==='post'?48:60);
+  g.fillStyle='rgba(255,255,255,.12)';rrect(g,tx,ty,tw,th,17);g.fill();
+  g.strokeStyle='rgba(214,166,92,.5)';g.lineWidth=1;rrect(g,tx,ty,tw,th,17);g.stroke();
+  g.fillStyle='rgba(255,255,255,.9)';g.textBaseline='middle';g.fillText(tag,W/2,ty+th/2+1);
   g.restore();
-  // Ayneh arched mirror outer frame + gold rim
-  g.save();g.shadowColor='rgba(4,20,18,.52)';g.shadowBlur=56;g.shadowOffsetY=22;
-  g.fillStyle='#FBF7F0';archRect(g,dx-bd,dy-bd,dw+bd*2,dh+bd*2,topR+bd,botR+bd);g.fill();
-  g.shadowColor='transparent';
-  g.strokeStyle='rgba(214,166,92,.72)';g.lineWidth=2.5;archRect(g,dx-bd,dy-bd,dw+bd*2,dh+bd*2,topR+bd,botR+bd);g.stroke();
-  g.restore();
-  // User photo inside the arch
-  g.save();g.filter='none';archRect(g,dx,dy,dw,dh,topR,botR);g.clip();g.drawImage(img,dx,dy,dw,dh);g.restore();
+  // 3D arched mirror frame
+  drawMirror3D(g,dx,dy,dw,dh,topR,botR);
+  // Cover-fit user photo inside the tall mirror, biased slightly toward the top so face & hair stay centered
+  var cov=Math.max(dw/iw,dh/ih),sw=dw/cov,sh=dh/cov,sx=Math.max(0,(iw-sw)/2),sy=Math.max(0,Math.min(ih-sh,(ih-sh)*.22));
+  g.save();g.filter='none';archRect(g,dx,dy,dw,dh,topR,botR);g.clip();g.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);g.restore();
+  drawMirrorGlassEffects(g,dx,dy,dw,dh,topR,botR);
   // Glass footer card with Vazirmatn text
   if(!clean){
-   var cardW=Math.min(W-side*2,Math.max(dw+bd*2,780));
-   var cardY=dy+dh+bd+84;
-   drawPlatformFooter(g,o,logo,W/2,cardY,cardW,114,false);
+   var cardW=Math.min(W-side*2,Math.max(dw+40,780));
+   var cardY=dy+dh+20+76;
+   drawPlatformFooter(g,o,logo,W/2,cardY,cardW,110,false);
   }
   return new Promise(function(res){c.toBlob(function(b){res(b)},'image/jpeg',.94)});
  });
@@ -2232,7 +2474,7 @@ function storyBlob(id){return templateBlob(id,'story',false)}
 var EXPORT_COINS=CONSULT.export||0;
 function exportFile(id,key,clean,btn){
  if(btn){btn.disabled=true}
- return Promise.resolve().then(function(){return key==='photo'?(clean?fetch(media(id)).then(function(r){return r.blob()}):brandedBlob(id)):templateBlob(id,key,clean)})
+ return Promise.resolve().then(function(){return key==='photo'&&clean?fetch(media(id)).then(function(r){return r.blob()}):templateBlob(id,key,clean)})
  .then(function(b){
   var name=saveName(id).replace(/\.jpg$/,'-'+(key==='photo'?(clean?'clean':'photo'):TEMPLATES[key].suffix)+(clean&&key!=='photo'?'-clean':'')+'.jpg'),file=null;try{file=new File([b],name,{type:'image/jpeg'})}catch(e){}
   track('save',key+(clean?'-clean':''));
@@ -2250,8 +2492,8 @@ function openExports(){
   var opt=function(k,label,dim){var b=el('button',{class:'xopt',type:'button'},[el('span',{class:'xopt__shape xopt__shape--'+k}),el('span',{class:'xopt__txt'},[el('b',{text:label}),el('small',{text:dim})]),el('span',{class:'xopt__price',text:'رایگان'})]);b.addEventListener('click',function(){exportFile(id,k,clean,b)});return b};
   panel.replaceChildren.apply(panel,[
    el('div',{class:'sheet__head'},[h('h2','دانلود و قالب‌ها'),el('button',{class:'sheet__x',type:'button','aria-label':'بستن',text:'×',onclick:closeSheet})]),
-   el('div',{class:'xlist'},[opt('photo','عکس نتیجه','اندازهٔ اصلی'),opt('story',TEMPLATES.story.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('reels',TEMPLATES.reels.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('tiktok',TEMPLATES.tiktok.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('profile',TEMPLATES.profile.short,'\u2066۱۰۸۰×۱۰۸۰\u2069')]),
-   studio()?el('button',{class:'xclean'+(clean?' is-on':''),type:'button',role:'switch','aria-checked':clean?'true':'false',onclick:function(){clean=!clean;draw()}},[el('span',{class:'xclean__sw','aria-hidden':'true'}),el('span',{},[el('b',{text:'حذف واترمارک آینه'}),el('small',{text:'با فعال کردن این گزینه، تصویر و قالب انتخابی بدون واترمارک آینه ذخیره می‌شود.'})])]):null,
+   el('div',{class:'xlist'},[opt('photo','عکس نتیجه',clean?'فایل اصلی بدون قاب':'قاب آینه سه‌بعدی'),opt('post',TEMPLATES.post.short,'\u2066۱۰۸۰×۱۳۵۰\u2069'),opt('story',TEMPLATES.story.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('reels',TEMPLATES.reels.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('tiktok',TEMPLATES.tiktok.short,'\u2066۱۰۸۰×۱۹۲۰\u2069'),opt('profile',TEMPLATES.profile.short,'\u2066۱۰۸۰×۱۰۸۰\u2069')]),
+   studio()?el('button',{class:'xclean'+(clean?' is-on':''),type:'button',role:'switch','aria-checked':clean?'true':'false',onclick:function(){clean=!clean;draw()}},[el('span',{class:'xclean__sw','aria-hidden':'true'}),el('span',{},[el('b',{text:'حذف واترمارک آینه'}),el('small',{text:'با فعال کردن این گزینه، «عکس نتیجه» بدون قاب و واترمارک و سایر قالب‌ها بدون واترمارک آینه ذخیره می‌شوند.'})])]):null,
    studio()?el('p',{class:'ccost',text:'دانلود عکس و همهٔ قالب‌ها، با واترمارک یا بدون واترمارک، رایگان است.'}):el('p',{class:'ccost',text:'همهٔ قالب‌ها با امضای «'+storyOwner().name+'» آماده می‌شوند.'})
   ].filter(Boolean));
  }
@@ -2273,7 +2515,7 @@ function openStoryReward(){
   .catch(function(e){status.replaceChildren(notice('warn',(e&&e.message)||'فرستادن ممکن نشد'))})
   .then(function(){send.disabled=false;send.textContent='فرستادن اسکرین‌شات دیگر';pick.value=''});
  });
- panel.append(
+ panel.append.apply(panel,[
   el('div',{class:'sheet__head'},[h('h2',fa(STORY_COINS)+' سکهٔ هدیه برای یک استوری'),el('button',{class:'sheet__x',type:'button','aria-label':'بستن',text:'×',onclick:closeSheet})]),
   el('ol',{class:'xsteps'},[
    el('li',{},[el('b',{text:'عکس نتیجه‌ات را استوری کن'}),el('span',{text:'قالب استوری را از «دانلود و قالب‌ها» بگیر یا خود عکس را بگذار.'})]),
@@ -2282,7 +2524,7 @@ function openStoryReward(){
   ]),
   state.result?el('button',{class:'btn btn--ghost btn--block',type:'button',text:'گرفتن قالب استوری',onclick:function(){closeSheet();setTimeout(openExports,200)}}):null,
   send,pick,status
- );
+ ].filter(Boolean));
  openSheet(panel);
 }
 function loadFeatured(){
@@ -2499,15 +2741,28 @@ function compress(file){
 }
 
 /* ---------- generation ---------- */
-function generate(){
+function generate(giftOk){
  var line=state.line,L=function(){return lineRef(line)},paint=function(){if(line===state.line){renderFlow();renderDock()}};
  if(L().busy)return;
  if(!canGenerate()){toast(missingReason());return}
  if(state.pub.otp&&!state.verified){
   ensureSession().then(function(){
-   if(state.verified){generate();return}
-   if(studio())openSignin(generate,state.me&&state.me.phone?'login':'signup');else openOtp(generate);
+   if(state.verified){generate(giftOk);return}
+   if(studio())openSignin(function(){generate(giftOk)},state.me&&state.me.phone?'login':'signup');else openOtp(generate);
   }).catch(function(e){toast(e.message,'error')});
+  return;
+ }
+ if(studio()&&giftOk!==true&&state.quota&&state.quota.free>0&&!giftOut){
+  var gp=el('div',{class:'sheet__panel'});
+  gp.append(
+   el('div',{class:'sheet__head'},[h('h2','۲ عکس هدیهٔ آینه'),el('button',{class:'sheet__x',type:'button','aria-label':'بستن',text:'×',onclick:closeSheet})]),
+   el('div',{class:'wallet__gift'},[el('span',{class:'wallet__gift-ico',html:GIFT}),el('div',{},[el('b',{text:fa(state.quota.free)+' عکس هدیه برایت باقی مانده'}),el('small',{text:'این تصویر با سهمیهٔ هدیه و کاملاً رایگان برایت ساخته می‌شود. بعد از اتمام هدیه‌ها هر تصویر ۲۵ سکه است.'})])]),
+   el('div',{class:'look__actions',style:'margin-top:14px'},[
+    el('button',{class:'btn btn--primary',type:'button',text:'تایید و ساخت تصویر',onclick:function(){closeSheet();setTimeout(function(){generate(true)},180)}}),
+    el('button',{class:'btn btn--ghost',type:'button',text:'انصراف',onclick:closeSheet})
+   ])
+  );
+  openSheet(gp);
   return;
  }
  L().busy=true;L().error='';L().result=null;L().genT0=Date.now();L().genBase=baseId();paint();

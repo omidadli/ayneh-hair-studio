@@ -13,7 +13,7 @@ const FALLBACK_MODEL='nano-banana-2';
 /* KIE's chat models (docs.kie.ai/market/gemini): tried in order until one answers; the one that
    worked is remembered for this worker instance. Images go by a provider-hosted URL (KIE's file
    upload), since the chat endpoints document URL input only. */
-const VISION_MODELS=['gemini-3-8-flash-openai','gemini-3-6-flash-openai','gemini-3-1-pro'];
+const VISION_MODELS=['gemini-3-8-flash-openai','gemini-3-6-flash-openai','gemini-3-1-pro','gemini-2.5-flash'];
 const visionUrls=m=>['https://api.kie.ai/'+m+'/v1/chat/completions'];
 let visionPick=null;
 
@@ -44,7 +44,7 @@ export async function uploadProvider(env,m){const object=await bucketFor(env).ge
    {ok:true,value,cached} or {ok:false,reason} — the caller falls back to the questionnaire and
    never invents a result. KIE reports errors as HTTP 200 with {code,msg}, so the body is
    checked before choices; the call itself is bounded by a 25-second timeout. */
-export async function visionJSON(env,db,{cacheKey,system,user,image,tryLimit,okLimit,netLimit}){
+export async function visionJSON(env,db,{cacheKey,system,user,image,tryLimit,okLimit,netLimit,reasoningEffort}){
  if(cacheKey){const hit=await db.prepare('SELECT value FROM ai_cache WHERE key=?').bind(cacheKey).first();if(hit){try{return {ok:true,value:JSON.parse(hit.value),cached:true}}catch{}}}
  if(!env.KIE_API_KEY)return {ok:false,reason:'no-key'};
  /* Give a reserved slot back: `limited` stores hash(key), one count per reserve. Storage errors
@@ -63,13 +63,13 @@ export async function visionJSON(env,db,{cacheKey,system,user,image,tryLimit,okL
  /* Refund helpers — the rules are in the header comment above. */
  const refundOk=async()=>{if(okLimit)await refund(okLimit.key)};
  const refundNet=async()=>{if(netLimit)await refund(netLimit.key)};
- let url=image.url||'data:'+(image.mime||'image/jpeg')+';base64,'+toBase64(image.bytes);
- const body=m=>JSON.stringify({stream:false,include_thoughts:false,reasoning_effort:'high',messages:[{role:'user',content:[{type:'text',text:system+'\n\n'+user},{type:'image_url',image_url:{url}}]}]});
+ let url=(image.bytes&&image.bytes.length<2*1024*1024)?('data:'+(image.mime||'image/jpeg')+';base64,'+toBase64(image.bytes)):(image.url||'data:'+(image.mime||'image/jpeg')+';base64,'+toBase64(image.bytes));
+ const body=m=>JSON.stringify({stream:false,include_thoughts:false,reasoning_effort:reasoningEffort||'high',messages:[{role:'user',content:[{type:'text',text:system+'\n\n'+user},{type:'image_url',image_url:{url}}]}]});
  const order=visionPick?[visionPick]:VISION_MODELS.flatMap(m=>visionUrls(m).map(u=>({m,u})));
  let d=null,detail='';
  try{
   for(const c of order){
-   const res=await fetch(c.u,{method:'POST',headers:{Authorization:'Bearer '+env.KIE_API_KEY,'Content-Type':'application/json'},signal:AbortSignal.timeout(40000),body:body(c.m)});
+   const res=await fetch(c.u,{method:'POST',headers:{Authorization:'Bearer '+env.KIE_API_KEY,'Content-Type':'application/json'},signal:AbortSignal.timeout(22000),body:body(c.m)});
    const j=await res.json().catch(()=>null);
    const ok=res.ok&&j&&(!j.code||j.code===200)&&j.choices&&j.choices[0];
    if(ok){d=j;visionPick=c;break}

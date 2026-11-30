@@ -46,16 +46,17 @@ function subdomainOf(u,env){
 }
 async function salonPage(u,env,forcedSlug=''){
  const slug=forcedSlug||u.pathname.split('/')[2];let salon=null;
- let failed=!env.DB;try{salon=env.DB?await env.DB.prepare('SELECT slug,name,profile FROM salons WHERE slug=?').bind(slug).first():null}catch{failed=true}
+ let failed=!env.DB;try{salon=env.DB?await env.DB.prepare('SELECT slug,name,profile,settings FROM salons WHERE slug=?').bind(slug).first():null}catch{failed=true}
  // A database hiccup still serves the page (it shows its own error); only a missing salon is a 404.
  if(!salon)return failed||slug==='demo'?customerHTML:null;
- let p={};try{p=JSON.parse(salon.profile||'{}')}catch{}
+ let p={},st={};try{p=JSON.parse(salon.profile||'{}')}catch{}try{st=JSON.parse(salon.settings||'{}')}catch{}
+ const tpl=['classic','blush','noir','royal'].includes(st.template||p.template)?(st.template||p.template):'classic';
  const origin=env.APP_ORIGIN||u.origin,url=forcedSlug?(u.origin+'/'):(origin+'/s/'+salon.slug);
  const title=salon.name+' | مو، ناخن و مژهٔ بعدی‌ات را روی عکس خودت ببین';
  const desc=(p.bio?String(p.bio).slice(0,150)+' ':'')+'مدل مو، طرح ناخن یا مژه را روی عکس خودت امتحان کن و برای سالن بفرست.';
  const img=p.cover||p.logo?(forcedSlug?u.origin:origin)+'/api/s/'+salon.slug+'/media/'+(p.cover||p.logo):'';
- const tags='<title>'+attr(title)+'</title>\n<meta name="ayneh-slug" content="'+attr(salon.slug)+'">\n<meta name="description" content="'+attr(desc)+'">\n<meta property="og:title" content="'+attr(title)+'">\n<meta property="og:description" content="'+attr(desc)+'">\n<meta property="og:type" content="website">\n<meta property="og:url" content="'+attr(url)+'">\n<meta property="og:site_name" content="آینه">\n<meta property="og:locale" content="fa_IR">\n'+(img?'<meta property="og:image" content="'+attr(img)+'">\n<meta property="og:image:alt" content="'+attr(salon.name)+'">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="'+attr(img)+'">\n':'<meta name="twitter:card" content="summary">\n')+'<link rel="canonical" href="'+attr(url)+'">';
- return customerHTML.replace(/<meta name="description"[^>]*>\n?/,'').replace(/<meta property="og:[a-z:]+"[^>]*>\n?/g,'').replace(/<title>[^<]*<\/title>/,tags).replace('</body>',()=>packsTag+'</body>');
+ const tags='<title>'+attr(title)+'</title>\n<meta name="ayneh-slug" content="'+attr(salon.slug)+'">\n<meta name="ayneh-template" content="'+attr(tpl)+'">\n<meta name="description" content="'+attr(desc)+'">\n<meta property="og:title" content="'+attr(title)+'">\n<meta property="og:description" content="'+attr(desc)+'">\n<meta property="og:type" content="website">\n<meta property="og:url" content="'+attr(url)+'">\n<meta property="og:site_name" content="آینه">\n<meta property="og:locale" content="fa_IR">\n'+(img?'<meta property="og:image" content="'+attr(img)+'">\n<meta property="og:image:alt" content="'+attr(salon.name)+'">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="'+attr(img)+'">\n':'<meta name="twitter:card" content="summary">\n')+'<link rel="canonical" href="'+attr(url)+'">';
+ return customerHTML.replace(/<meta name="description"[^>]*>\n?/,'').replace(/<meta property="og:[a-z:]+"[^>]*>\n?/g,'').replace(/<title>[^<]*<\/title>/,tags).replace('<body','<body data-theme="'+attr(tpl)+'"').replace('</body>',()=>packsTag+'</body>');
 }
 /* The customers' studio («/» on the main domain): the direct salon's own try-on page, which runs
    in studio mode (customer.js: wallet, no salon) — one page, one scroll, no frame. */

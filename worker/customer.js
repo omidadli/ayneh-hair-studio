@@ -873,6 +873,15 @@ body.is-studio .steps{top:45px}
 .sf-col a,.sf-col button{display:inline-flex;align-items:center;gap:6px;min-height:34px;border:0;background:transparent;padding:0;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer;text-align:start;text-decoration:none}
 .sf-col a:hover,.sf-col button:hover{color:var(--accent-ink)}
 .sf-legal{position:relative;z-index:1;margin-top:24px;padding-top:16px;border-top:1px solid var(--line-2);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+/* ---------- 4 bespoke salon website templates (classic, blush, noir, royal) ---------- */
+body[data-theme="blush"]{--glass:#FDF6F4;--glass-2:#F6E8E4;--surface:#FFFFFF;--surface-2:#FAF1EE;--ink:#2D1B22;--ink-2:#5A3C46;--muted:#82626C;--line:#E8D3CE;--line-2:#F2E4E0;--accent:#A64D69;--accent-ink:#7A2F48;--accent-soft:#F7DFE6;--accent-ring:rgba(166,77,105,.28);--honey:#C68B77;--glass-bg-p:rgba(122,47,72,.88);background:#FDF6F4}
+body[data-theme="blush"] .cover__glow{background:radial-gradient(60% 90% at 88% 0,rgba(255,255,255,.8),transparent 70%),radial-gradient(55% 80% at 8% 110%,rgba(218,149,163,.48),transparent 70%),radial-gradient(120% 140% at 85% 0,#F8E1E7 0,#E9C4CE 42%,#D199A8 75%,#B47184 100%)}
+body[data-theme="noir"]{--glass:#131417;--glass-2:#1C1E23;--surface:#1B1D22;--surface-2:#23262D;--ink:#F5F1E8;--ink-2:#D6CFC2;--muted:#9B9488;--line:#32353E;--line-2:#282B33;--accent:#C99A49;--accent-ink:#E5C27D;--accent-soft:rgba(201,154,73,.16);--accent-ring:rgba(201,154,73,.32);--honey:#D6A65C;--glass-bg-l:rgba(32,35,42,.75);--glass-top-l:rgba(255,255,255,.08);--glass-edge-l:rgba(214,166,92,.35);--glass-bg-p:rgba(168,122,44,.90);background:#131417;color:var(--ink)}
+body[data-theme="noir"] .cover__glow{background:radial-gradient(60% 90% at 88% 0,rgba(214,166,92,.28),transparent 70%),radial-gradient(55% 80% at 8% 110%,rgba(201,154,73,.22),transparent 70%),radial-gradient(120% 140% at 85% 0,#2C2F38 0,#1E2027 50%,#121317 100%)}
+body[data-theme="noir"] .steps{background:rgba(19,20,23,.88)}
+body[data-theme="noir"] .panel,body[data-theme="noir"] .sidecard,body[data-theme="noir"] .style-card,body[data-theme="noir"] .look-search__in{background:var(--surface);border-color:var(--line);color:var(--ink)}
+body[data-theme="royal"]{--glass:#F2F5FA;--glass-2:#E4EBF5;--surface:#FFFFFF;--surface-2:#EDF2F9;--ink:#141E30;--ink-2:#354663;--muted:#5E6E8A;--line:#CBD6E8;--line-2:#E0E8F4;--accent:#224482;--accent-ink:#162E5C;--accent-soft:#DCE6F7;--accent-ring:rgba(34,68,130,.28);--honey:#B98A3E;--glass-bg-p:rgba(22,46,92,.88);background:#F2F5FA}
+body[data-theme="royal"] .cover__glow{background:radial-gradient(60% 90% at 88% 0,rgba(255,255,255,.75),transparent 70%),radial-gradient(55% 80% at 8% 110%,rgba(185,138,62,.35),transparent 70%),radial-gradient(120% 140% at 85% 0,#D4E2F7 0,#9FB9E3 45%,#6788C2 78%,#3E5F9E 100%)}
 .consult-card__free{display:inline-block;margin-top:4px;font-weight:800;color:var(--accent-ink,#0b5c46)}
 .csub{margin:6px 0 0;font-size:15px}
 .xlist{display:grid;gap:10px}

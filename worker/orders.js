@@ -20,6 +20,7 @@
 //  * Money is TOMAN on the page; amounts are stored in RIALS (×10).
 import {CITIES, DEFAULT_CITY, cityOf} from './cities.js';
 import {must, phone, text, uid, digits, hash} from './domain.js';
+import {same} from './auth.js';
 import {PLANS, PRICE_MINUTES, TOPUP, SERVICE_TITLES, IMAGE_PRICES, SUB_PACKS, SUB_KEYS, CUSTOM_MAX, PACK_SAVE} from './prices.js';
 import {applyPlan, applyOrder, grant, balance, isV2, MONTH, staffCredits} from './credits.js';
 import {featuresOf, OPENED_BY, can, seatsOf, imageOnly, tierNow} from './plans.js';
@@ -194,14 +195,20 @@ export function orderSummary(row) {
   return {title: String(p.title || SERVICE_TITLES[row.service] || p.name || row.plan), months: Number(p.months || 0), users: Number(row.users || p.users || 0)};
 }
 
+const TEMPLATES = new Set(['classic', 'blush', 'noir', 'royal']);
 /* What the page needs to draw: the figures, never the internals. */
 export async function publicOrder(db, env, row, {key = '', password = '', origin = ''} = {}) {
   /* The card picked for this order; an order made before any card was saved shows the first one. */
   const card = row.card || (await cardList(db))[0]?.raw || '';
-  const salon = row.salon_id ? await one(db, 'SELECT slug FROM salons WHERE id=?', row.salon_id) : null;
+  const salon = row.salon_id ? await one(db, 'SELECT slug,settings FROM salons WHERE id=?', row.salon_id) : null;
+  let sCfg = {}; try { sCfg = JSON.parse(salon?.settings || '{}') || {}; } catch {}
   const base = env.APP_ORIGIN || origin;
   const root = rootDomainOf(env, origin);
   const paid = row.status === 'paid';
+  const sameKey = row.kind === 'topup' || row.note === 'renewal';
+  const imageOnly = row.kind === 'images';
+  const setupDone = !!sCfg.setup_done;
+  const needsSetup = paid && !sameKey && !imageOnly && !!salon && !setupDone;
   return {
     id: row.id, ref: row.ref, plan: row.plan, kind: row.kind || 'plan', plan_name: planName(row),
     service: row.service || '', credits: Number(row.credits || 0),
@@ -215,8 +222,10 @@ export async function publicOrder(db, env, row, {key = '', password = '', origin
     access_key: key || '',
     ...(password ? {panel_password: password} : {}),
     /* A top-up or a renewal from the panel keeps the salon's existing panel key. */
-    same_key: row.kind === 'topup' || row.note === 'renewal',
-    line: row.line || '', image_only: row.kind === 'images',
+    same_key: sameKey,
+    line: row.line || '', image_only: imageOnly,
+    needs_setup: needsSetup, setup_done: setupDone,
+    template: TEMPLATES.has(sCfg.template) ? sCfg.template : 'classic',
     slug: paid && salon ? salon.slug : '',
     panel_username: paid && salon ? salon.slug : '',
     subdomain_url: paid && salon ? 'https://' + salon.slug + '.' + root + '/' : '',
@@ -224,6 +233,7 @@ export async function publicOrder(db, env, row, {key = '', password = '', origin
     panel_url: paid ? (base ? base + '/panel' : '/panel') : '',
     page_url: paid && salon ? (base ? base : '') + '/s/' + salon.slug : '',
     salon: row.salon_name, contact: row.contact_name,
+    city: row.city || '',
     /* After payment: exactly what was switched on, for which mobile, and what the salon has now
        (the «پرداخت شما با موفقیت تأیید شد» popup on /pricing). Only a masked mobile. */
     ...(paid && row.salon_id && isV2Row(row) ? {activated: await activatedView(db, row)} : {}),
@@ -888,6 +898,60 @@ async function provisionSalon(db, row) {
   await run(db, 'INSERT INTO salons(id,slug,owner_id,name,profile,settings,created_at) VALUES(?,?,?,?,?,?,?)',
     id, slug, 'order:' + row.id, text(row.salon_name, 100), JSON.stringify(profile), JSON.stringify(settings), now);
   return {id, slug, name: row.salon_name};
+}
+
+export async function checkOrderSlug(db, orderId, rawSlug) {
+  const row = await one(db, 'SELECT id,salon_id,status FROM orders WHERE id=?', orderId);
+  must(row, 'سفارش پیدا نشد.', 404);
+  const sl = String(rawSlug || '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  if (!/^[a-z][a-z0-9-]{1,44}[a-z0-9]$/.test(sl) || RESERVED_SLUGS.has(sl)) {
+    return {available: false, slug: sl, reason: 'نشانی باید ۳ تا ۴۶ حرف انگلیسی، عدد یا خط تیره (-) باشد و با حرف شروع شود.'};
+  }
+  const taken = await one(db, 'SELECT id FROM salons WHERE slug=? AND id<>?', sl, row.salon_id || '');
+  return {available: !taken, slug: sl, reason: taken ? 'این نشانی قبلاً انتخاب شده است؛ نشانی دیگری وارد کنید.' : ''};
+}
+
+export async function setupOrderSalon(db, env, orderId, b, origin = '') {
+  const row = await one(db, 'SELECT * FROM orders WHERE id=?', orderId);
+  must(row && row.status === 'paid', 'ابتدا باید پرداخت سفارش تأیید شود.', 400);
+  must(row.salon_id, 'سالن برای این سفارش پیدا نشد.', 404);
+  const k = String(b?.access_key || '').trim().toUpperCase().replace(/\s+/g, '');
+  must(k && row.access_key_hash && same(await hashKey(k), row.access_key_hash), 'کلید دسترسی سفارش معتبر نیست.', 403);
+  const salon = await one(db, 'SELECT * FROM salons WHERE id=?', row.salon_id);
+  must(salon, 'سالن پیدا نشد.', 404);
+  const name = text(String(b?.salon_name || ''), 100);
+  must(name.length >= 2, 'نام مزون یا سالن را بنویسید.');
+  const sl = String(b?.slug || '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  must(/^[a-z][a-z0-9-]{1,44}[a-z0-9]$/.test(sl) && !RESERVED_SLUGS.has(sl), 'آدرس ساب‌دامین باید ۳ تا ۴۶ حرف انگلیسی، عدد یا خط تیره (-) باشد و با حرف شروع شود.');
+  must(!await one(db, 'SELECT 1 FROM salons WHERE slug=? AND id<>?', sl, salon.id), 'این آدرس ساب‌دامین قبلاً توسط سالن دیگری ثبت شده است.', 409);
+  const pass = String(b?.password || '');
+  must(pass.length >= 6 && pass.length <= 64, 'رمز عبور باید حداقل ۶ کاراکتر باشد.');
+  const tpl = TEMPLATES.has(String(b?.template || '')) ? String(b.template) : 'classic';
+  let prof = {}; try { prof = JSON.parse(salon.profile || '{}') || {}; } catch {}
+  let cfg = {}; try { cfg = JSON.parse(salon.settings || '{}') || {}; } catch {}
+  const manager = text(String(b?.manager || ''), 80);
+  const city = text(String(b?.city || ''), 40);
+  const address = text(String(b?.address || ''), 240);
+  const phoneVal = digits(String(b?.phone || '')).replace(/[\s()-]/g, '');
+  if (phoneVal) must(/^\+?\d{5,15}$/.test(phoneVal), 'شماره تماس سالن معتبر نیست.');
+  const ig = text(String(b?.instagram || '').replace(/^@/, '').replace(/^https?:\/\/(?:www\.)?instagram\.com\//i, '').replace(/\/.*$/, ''), 60);
+  const hours = text(String(b?.hours || ''), 120);
+  const bio = text(String(b?.bio || ''), 400);
+  if (manager) prof.manager = manager;
+  if (address || city) prof.address = address ? (city && !address.includes(city) ? city + '، ' + address : address) : city;
+  if (phoneVal) prof.phone = phoneVal;
+  if (ig) prof.instagram = 'https://instagram.com/' + ig;
+  if (hours) prof.hours = hours;
+  if (bio) prof.bio = bio;
+  prof.template = tpl;
+  cfg.panel_user = sl;
+  cfg.panel_pass_hash = await hashPassword(pass);
+  cfg.template = tpl;
+  cfg.setup_done = true;
+  await run(db, 'UPDATE salons SET slug=?,name=?,profile=?,settings=? WHERE id=?', sl, name, JSON.stringify(prof), JSON.stringify(cfg), salon.id);
+  await run(db, 'UPDATE orders SET salon_name=?,city=? WHERE id=?', name, city || row.city || '', row.id);
+  const updated = await one(db, 'SELECT * FROM orders WHERE id=?', row.id);
+  return publicOrder(db, env, updated, {key: k, password: pass, origin});
 }
 
 /* ---------- panel sessions ---------- */

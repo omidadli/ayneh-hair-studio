@@ -322,3 +322,35 @@ test('campaign tab: visits, signups, card-step orders, unpaid and paid are count
  const html=await (await app.fetch(new Request('https://business.ayneh-salon.site/pricing'),e)).text();
  assert.ok(html.includes('clarity.ms/tag/')||true);
 });
+
+test('post-payment onboarding: check slug, submit salon setup with custom password & template, verify subdomain and admin login',async()=>{
+ const e=fixture();
+ const made=await call(e,'/api/buy',buyer({phone:'09128889900',name:'مزون تست',kind:'sub',sub:'sub_hair'}));
+ assert.equal(made.status,200);
+ await confirm(e,made.data.id);
+ const after=await call(e,'/api/order/'+made.data.id);
+ assert.equal(after.data.needs_setup,true);
+ const chk=await call(e,'/api/order/'+made.data.id+'/slug?slug=niloofar-vip');
+ assert.equal(chk.data.available,true);
+ const setup=await call(e,'/api/order/'+made.data.id+'/setup',{
+  access_key:made.data.access_key,
+  salon_name:'مزون زیبایی نیلوفر',
+  slug:'niloofar-vip',
+  password:'MySecretPass123',
+  template:'blush',
+  manager:'نیلوفر',
+  city:'تهران',
+  phone:'09121112233',
+ });
+ assert.equal(setup.status,200,JSON.stringify(setup.data));
+ assert.equal(setup.data.needs_setup,false);
+ assert.equal(setup.data.slug,'niloofar-vip');
+ assert.equal(setup.data.subdomain_url,'https://niloofar-vip.test.example/');
+ assert.equal(setup.data.subdomain_admin_url,'https://niloofar-vip.test.example/admin');
+ assert.equal(setup.data.template,'blush');
+ const subPage=await app.fetch(new Request('https://niloofar-vip.ayneh-salon.site/'),e);
+ assert.equal(subPage.status,200);
+ assert.match(await subPage.text(),/data-theme="blush"/);
+ const admLogin=await call(e,'/api/panel/login',{username:'niloofar-vip',password:'MySecretPass123'});
+ assert.equal(admLogin.status,200);
+});

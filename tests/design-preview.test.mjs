@@ -29,7 +29,7 @@ test('review Site serves the real customer flow, restricts its proxy, and labels
   // clay material, ~8k of design-system CSS in the same payload (255.3k shipped).
   // Raised from 278k: the checkout gained «درخواست بررسی پرداخت» — button, note and the
   // pay.js handler that posts the amount/name/phone to /api/pay/review (278.1k shipped).
-  assert((await landing.text()).length<280_000,'review serves the lightweight production HTML');
+  assert((await landing.text()).length<300_000,'review serves the lightweight production HTML');
   assert.equal((await app.fetch(new Request('https://review.example/api/s/demo/otp/send',{method:'POST'}))).status,403);
   const video=await app.fetch(new Request('https://review.example/assets/video/hair.mp4'));assert.equal(video.headers.get('Content-Type'),'video/mp4');assert.match(calls[0].url,/raw\.githubusercontent\.com.*\/public\/landing\/video\/hair.mp4$/);
   assert.equal((await app.fetch(new Request('https://review.example/api/login',{method:'POST'}))).status,404);

@@ -18,7 +18,7 @@ import {smsConfirm,newPairCode,redeemPairCode,orderDetails} from './paysms.js';
 import {submitReview,listReviews,resolveReview} from './payreview.js';
 import {createTestOrder} from './orders.js';
 import {createOrder,createPurchase,createPanelPurchase,createStaffPurchase,staffInfo,capacity,createTopup,createRenewal,customerOrder,setCoupon,confirmOrder,webhookConfirm,reopenOrder,rekeyOrder,closeExpired,cardSetting,saveCard,
- webhookKey,rotateWebhookKey,cardList,removeCard,smsSenders,panelLogin,panelSalon,panelLogout,panelDashboard,tickChecklist,ORDER_MINUTES,SERVICE_LABEL} from './orders.js';
+ webhookKey,rotateWebhookKey,cardList,removeCard,smsSenders,panelLogin,panelSalon,panelLogout,panelDashboard,tickChecklist,checkOrderSlug,setupOrderSalon,ORDER_MINUTES,SERVICE_LABEL} from './orders.js';
 import {spendCredit,planOf} from './credits.js';
 import {can,featuresOf,OPENED_BY,linesOf,imageOnly} from './plans.js';
 import {panelApi,bookingTick} from './panelapi.js';
@@ -280,6 +280,14 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
  }
  const orderGet=path.match(/^\/api\/order\/([a-f0-9-]{36})$/);
  if(orderGet&&req.method==='GET')return J(await customerOrder(db,env,orderGet[1],u.origin));
+ const orderSlug=path.match(/^\/api\/order\/([a-f0-9-]{36})\/slug$/);
+ if(orderSlug&&req.method==='GET')return J(await checkOrderSlug(db,orderSlug[1],u.searchParams.get('slug')||''));
+ const orderSetup=path.match(/^\/api\/order\/([a-f0-9-]{36})\/setup$/);
+ if(orderSetup&&req.method==='POST'){
+  await limited(db,'order-setup:'+clientIp(req),30);
+  const b=await req.json().catch(()=>({}));
+  return J(await setupOrderSalon(db,env,orderSetup[1],b,u.origin));
+ }
  // The coupon is the customer's only action on an open order. There is no receipt step: the
  // payment site's webhook alone confirms a payment (worker/orders.js).
  const orderAct=path.match(/^\/api\/order\/([a-f0-9-]{36})\/coupon$/);

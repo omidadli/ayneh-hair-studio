@@ -35,7 +35,7 @@
   };
   const track = (kind, meta) => window.__AYN_TRACK?.(kind, meta);
 
-  const state = {order: null, plan: null, buy: null, service: '', poll: null, tick: null, done: false, key: '', pass: '', entered: false, activated: false, reviewed: false, reviewNote: null};
+  const state = {order: null, plan: null, buy: null, service: '', poll: null, tick: null, done: false, key: '', pass: '', entered: false, activated: false, reviewed: false, reviewNote: null, setupStep: 1, setupTpl: 'classic', setupSlugOk: null};
   /* The order and its panel credentials are kept in this browser until the panel opens. A customer who
      switches to the bank app, or reloads, comes back to the same order with the same credentials;
      another browser (or another person with the same mobile) gets nothing from it. */
@@ -362,8 +362,17 @@
         panel.href = '/panel?key=' + encodeURIComponent(shown);
       }
       drawActivated(order.activated); dispatchEvent(new CustomEvent('ayneh:capacity'));
-      const act = $('payActivating'), ready = $('payReady');
+      const act = $('payActivating'), ready = $('payReady'), setup = $('paySetup');
       show('done');
+      if (order.needs_setup && shown && setup) {
+        if (act) act.hidden = true;
+        if (ready) ready.hidden = true;
+        setup.hidden = false;
+        initSetupWizard(order);
+        track('order_paid', order.ref);
+        return;
+      }
+      if (setup) setup.hidden = true;
       if (act && ready && !state.activated && !order.same_key) {
         state.activated = true;
         act.hidden = false; ready.hidden = true;
@@ -601,6 +610,140 @@
       drawState(state.order);
     }
   });
+
+  const TPL_NAME = {classic: 'آینهٔ کلاسیک', blush: 'گالری رز و مروارید', noir: 'استودیو مدرن مینیمال', royal: 'بوتیک یاقوت و مرمر'};
+  let setupInit = false, slugTimer = null;
+  function initSetupWizard(order) {
+    const root = $('paySetup');
+    if (root && !root.childElementCount) {
+      root.innerHTML = '<div class="pay-done__tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12.5 4.2 4.2L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+        + '<h3>پرداخت تأیید شد! وب‌سایت اختصاصی‌تان را بسازید</h3>'
+        + '<p class="pay-done__sub">اطلاعات مزون و قالب دلخواه را وارد کنید تا ساب‌دامین و پنل مدیریت اختصاصی شما با همین مشخصات ساخته شود.</p>'
+        + '<div class="setup-steps" id="setupSteps" role="tablist"><button type="button" class="is-on" data-s="1">۱. آدرس و رمز</button><button type="button" data-s="2">۲. اطلاعات مزون</button><button type="button" data-s="3">۳. انتخاب قالب</button><button type="button" data-s="4">۴. بازبینی و ساخت</button></div>'
+        + '<div class="setup-pane" data-sp="1"><label><span>نام مزون / سالن زیبایی</span><input id="setupSalon" required maxlength="100" placeholder="مثلاً: مزون زیبایی نیلوفر"></label><label><span>آدرس اختصاصی وب‌سایت (فقط حروف انگلیسی و خط تیره)</span><div class="setup-url"><bdi dir="ltr">.ayneh-salon.site</bdi><input id="setupSlug" dir="ltr" required maxlength="46" placeholder="niloofar-salon"></div><small class="setup-slug-msg" id="setupSlugMsg"></small></label><label><span>رمز عبور پنل مدیریت (حداقل ۶ کاراکتر)</span><div class="setup-pass"><input id="setupPass" type="password" dir="ltr" required minlength="6" maxlength="64" placeholder="••••••••"><button type="button" class="btn btn--ghost btn--sm" id="setupPassToggle">نمایش</button></div></label></div>'
+        + '<div class="setup-pane" data-sp="2" hidden><div class="setup-grid2"><label><span>نام مدیر / آرایشگر اصلی</span><input id="setupManager" maxlength="80" placeholder="نام و نام خانوادگی"></label><label><span>شهر</span><input id="setupCity" maxlength="40" placeholder="مثلاً: تهران، شیراز، مشهد"></label></div><div class="setup-grid2"><label><span>شماره تماس رزرو مشتریان</span><input id="setupPhone" type="tel" dir="ltr" inputmode="tel" maxlength="16" placeholder="09121234567"></label><label><span>آیدی اینستاگرام (اختیاری)</span><input id="setupInstagram" dir="ltr" maxlength="60" placeholder="niloofar.beauty"></label></div><label><span>ساعات کاری سالن (اختیاری)</span><input id="setupHours" maxlength="120" placeholder="مثلاً: شنبه تا پنج‌شنبه ۱۰ تا ۲۰"></label><label><span>آدرس سالن (اختیاری)</span><input id="setupAddress" maxlength="240" placeholder="خیابان، کوچه، پلاک"></label><label><span>معرفی کوتاه مزون و تخصص‌ها (اختیاری)</span><textarea id="setupBio" rows="2" maxlength="400" placeholder="تخصص ما در رنگ و لایت، کراتین و طراحی ناخن..."></textarea></label></div>'
+        + '<div class="setup-pane" data-sp="3" hidden><p class="setup-tpl-note">یکی از قالب‌های تخصصی سالن‌های زنانه را انتخاب کنید:</p><div class="setup-tpls" id="setupTpls"><button type="button" class="tpl-card is-on" data-tpl="classic"><span class="tpl-prev tpl-prev--classic"><i></i><b></b></span><strong>آینهٔ کلاسیک</strong><small>زمردی و کرم عاجی، طاق آینه اصیل و آرام</small></button><button type="button" class="tpl-card" data-tpl="blush"><span class="tpl-prev tpl-prev--blush"><i></i><b></b></span><strong>گالری رز و مروارید</strong><small>رزگلد و صورتی مرواریدی، ظریف و عروسی</small></button><button type="button" class="tpl-card" data-tpl="noir"><span class="tpl-prev tpl-prev--noir"><i></i><b></b></span><strong>استودیو مدرن مینیمال</strong><small>مشکی ذغالی و طلایی شامپاینی، لوکس و VIP</small></button><button type="button" class="tpl-card" data-tpl="royal"><span class="tpl-prev tpl-prev--royal"><i></i><b></b></span><strong>بوتیک یاقوت و مرمر</strong><small>مرمر روشن و لاجوردی سلطنتی، مدرن و پرانرژی</small></button></div></div>'
+        + '<div class="setup-pane" data-sp="4" hidden><div class="setup-review" id="setupReview"></div></div>'
+        + '<p class="pay-err" id="setupErr" role="alert" hidden></p>'
+        + '<div class="setup-nav"><button type="button" class="btn btn--ghost" id="setupPrev" hidden>مرحلهٔ قبل</button><button type="button" class="btn btn--lg" id="setupNext">مرحلهٔ بعد</button></div>';
+    }
+    const salonIn = $('setupSalon'), slugIn = $('setupSlug'), passIn = $('setupPass'), slugMsg = $('setupSlugMsg');
+    const mgrIn = $('setupManager'), cityIn = $('setupCity'), telIn = $('setupPhone'), igIn = $('setupInstagram');
+    const hrsIn = $('setupHours'), addrIn = $('setupAddress'), bioIn = $('setupBio'), errEl = $('setupErr');
+    const prevBtn = $('setupPrev'), nextBtn = $('setupNext');
+    if (!setupInit) {
+      setupInit = true;
+      salonIn.value = order.salon || '';
+      slugIn.value = order.slug || '';
+      mgrIn.value = order.contact || '';
+      cityIn.value = order.city || '';
+      if (order.template) state.setupTpl = order.template;
+      $('setupPassToggle')?.addEventListener('click', () => {
+        const showP = passIn.type === 'password';
+        passIn.type = showP ? 'text' : 'password';
+        $('setupPassToggle').textContent = showP ? 'مخفی' : 'نمایش';
+      });
+      const checkSlug = async () => {
+        const val = slugIn.value.trim().toLowerCase();
+        if (!val || !state.order) { slugMsg.textContent = ''; slugMsg.className = 'setup-slug-msg'; state.setupSlugOk = null; return; }
+        try {
+          const r = await call('/api/order/' + state.order.id + '/slug?slug=' + encodeURIComponent(val));
+          state.setupSlugOk = r.available;
+          slugMsg.textContent = r.available ? '✓ آدرس ' + r.slug + '.ayneh-salon.site آزاد است' : (r.reason || 'این آدرس قابل استفاده نیست.');
+          slugMsg.className = 'setup-slug-msg ' + (r.available ? 'is-ok' : 'is-err');
+        } catch { state.setupSlugOk = null; }
+      };
+      slugIn.addEventListener('input', () => {
+        slugIn.value = slugIn.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+        clearTimeout(slugTimer);
+        slugTimer = setTimeout(checkSlug, 400);
+      });
+      slugIn.addEventListener('blur', checkSlug);
+      $('setupTpls')?.querySelectorAll('[data-tpl]').forEach(b => b.addEventListener('click', () => {
+        state.setupTpl = b.dataset.tpl;
+        $('setupTpls').querySelectorAll('[data-tpl]').forEach(x => x.classList.toggle('is-on', x === b));
+      }));
+      $('setupSteps')?.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+        const target = Number(b.dataset.s);
+        if (target < state.setupStep) goSetup(target);
+      }));
+      prevBtn?.addEventListener('click', () => { if (state.setupStep > 1) goSetup(state.setupStep - 1); });
+      nextBtn?.addEventListener('click', async () => {
+        err(errEl, '');
+        if (state.setupStep === 1) {
+          if (salonIn.value.trim().length < 2) return err(errEl, 'نام مزون یا سالن زیبایی را بنویسید.');
+          const sl = slugIn.value.trim().toLowerCase();
+          if (!/^[a-z][a-z0-9-]{1,44}[a-z0-9]$/.test(sl)) return err(errEl, 'آدرس اختصاصی باید ۳ تا ۴۶ حرف انگلیسی، عدد یا خط تیره (-) باشد و با حرف شروع شود.');
+          if (state.setupSlugOk === false) return err(errEl, 'این آدرس ساب‌دامین قبلاً انتخاب شده؛ آدرس دیگری بنویسید.');
+          if (passIn.value.length < 6) return err(errEl, 'رمز عبور پنل مدیریت باید حداقل ۶ کاراکتر باشد.');
+          return goSetup(2);
+        }
+        if (state.setupStep === 2) return goSetup(3);
+        if (state.setupStep === 3) return goSetup(4);
+        nextBtn.disabled = true;
+        try {
+          const payload = {
+            access_key: state.key || state.order.access_key || '',
+            salon_name: salonIn.value.trim(),
+            slug: slugIn.value.trim().toLowerCase(),
+            password: passIn.value,
+            manager: mgrIn.value.trim(),
+            city: cityIn.value.trim(),
+            phone: telIn.value.trim(),
+            instagram: igIn.value.trim(),
+            hours: hrsIn.value.trim(),
+            address: addrIn.value.trim(),
+            bio: bioIn.value.trim(),
+            template: state.setupTpl,
+          };
+          const updated = await call('/api/order/' + state.order.id + '/setup', payload);
+          state.order = updated;
+          state.pass = passIn.value;
+          state.key = updated.access_key || state.key;
+          remember(updated.id, state.key, state.pass);
+          drawState(updated);
+        } catch (e) {
+          err(errEl, e.message || 'ذخیرهٔ اطلاعات انجام نشد؛ دوباره تلاش کنید.');
+        } finally {
+          nextBtn.disabled = false;
+        }
+      });
+    }
+    goSetup(state.setupStep || 1);
+  }
+  function goSetup(step) {
+    state.setupStep = step;
+    err($('setupErr'), '');
+    $('paySetup')?.querySelectorAll('[data-sp]').forEach(p => { p.hidden = Number(p.dataset.sp) !== step; });
+    $('setupSteps')?.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('is-on', Number(b.dataset.s) === step); });
+    if ($('setupPrev')) $('setupPrev').hidden = step === 1;
+    if ($('setupNext')) $('setupNext').textContent = step === 4 ? 'تایید و ساخت نهایی وب‌سایت' : 'مرحلهٔ بعد';
+    if (step === 4) {
+      const sl = $('setupSlug').value.trim().toLowerCase();
+      const rows = [
+        ['نام مزون / سالن', $('setupSalon').value.trim()],
+        ['آدرس وب‌سایت اختصاصی', sl + '.ayneh-salon.site'],
+        ['آدرس پنل مدیریت', sl + '.ayneh-salon.site/admin'],
+        ['نام کاربری ورود', sl],
+        ['رمز عبور انتخاب‌شده', $('setupPass').value],
+        ['قالب وب‌سایت', TPL_NAME[state.setupTpl] || 'آینهٔ کلاسیک'],
+      ];
+      if ($('setupManager').value.trim()) rows.push(['نام مدیر', $('setupManager').value.trim()]);
+      if ($('setupCity').value.trim()) rows.push(['شهر', $('setupCity').value.trim()]);
+      if ($('setupPhone').value.trim()) rows.push(['شماره تماس', $('setupPhone').value.trim()]);
+      if ($('setupInstagram').value.trim()) rows.push(['اینستاگرام', '@' + $('setupInstagram').value.trim().replace(/^@/, '')]);
+      if ($('setupHours').value.trim()) rows.push(['ساعات کاری', $('setupHours').value.trim()]);
+      if ($('setupAddress').value.trim()) rows.push(['آدرس سالن', $('setupAddress').value.trim()]);
+      $('setupReview').replaceChildren(...rows.map(([k, v]) => {
+        const row = document.createElement('div'); row.className = 'setup-review__row';
+        const s = document.createElement('span'); s.textContent = k;
+        const b = document.createElement('b'); b.textContent = v;
+        if (/[a-z0-9.-]+\.[a-z]{2,}/i.test(v)) b.dir = 'ltr';
+        row.append(s, b);
+        return row;
+      }));
+    }
+  }
 
   /* Coming back: ?order= (a top-up from the panel, or a shared link) or the order this
      browser opened earlier. The key is only ever restored from this browser's own store. */

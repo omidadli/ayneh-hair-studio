@@ -35,7 +35,7 @@
   };
   const track = (kind, meta) => window.__AYN_TRACK?.(kind, meta);
 
-  const state = {order: null, plan: null, buy: null, service: '', poll: null, tick: null, done: false, key: '', pass: '', entered: false, activated: false};
+  const state = {order: null, plan: null, buy: null, service: '', poll: null, tick: null, done: false, key: '', pass: '', entered: false, activated: false, reviewed: false, reviewNote: null};
   /* The order and its panel credentials are kept in this browser until the panel opens. A customer who
      switches to the bank app, or reloads, comes back to the same order with the same credentials;
      another browser (or another person with the same mobile) gets nothing from it. */
@@ -237,6 +237,8 @@
 
   function draw(order) {
     state.done = false;
+    state.reviewed = false;
+    state.reviewNote = null;
     reveal('live');
     const sum = order.summary || {};
     $('payPlan').textContent = (order.kind !== 'topup' && sum.months ? headOf(sum.title, sum.months) : '') || order.plan_name || '';
@@ -382,6 +384,18 @@
       $('payLateTitle').textContent = order.status === 'reviewing' ? 'پرداخت شما خودکار تأیید می‌شود.' : order.status === 'cancelled' ? 'این سفارش بسته شد' : 'مهلت پرداخت تمام شد';
       $('payLateLead').textContent = order.status === 'cancelled' ? 'سفارش تازه‌تری جای این سفارش را گرفته یا لغو شده است. به این سفارش واریز نکنید.' : order.status === 'reviewing' ? 'به‌محض تأیید، همین صفحه پنل شما را باز می‌کند.' : LATE_LEAD;
       $('payAgain').hidden = order.status === 'reviewing';
+      /* While a review request is possible the restart button steps aside for it (and comes back
+         as the primary action once the report is in or the order was replaced). */
+      $('payAgain').className = 'btn btn--lg' + (order.status === 'expired' && !state.reviewed ? ' btn--ghost' : '');
+      /* After the window closed without a confirmation the customer reports the payment: the
+         request (amount, name, phone and the order's own details) goes to the owner's app. */
+      const rv = $('payReview'), rn = $('payReviewNote');
+      if (rv) rv.hidden = order.status !== 'expired' || state.reviewed;
+      if (rn) {
+        rn.hidden = !state.reviewNote;
+        rn.textContent = state.reviewNote ? state.reviewNote.text : '';
+        rn.classList.toggle('is-err', !!(state.reviewNote && state.reviewNote.err));
+      }
       show('expired');
       return;
     }
@@ -549,9 +563,43 @@
 
   $('payAgain').addEventListener('click', () => {
     state.order = null;
+    state.reviewed = false;
+    state.reviewNote = null;
     clearInterval(state.poll);
     show('form');
     section.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+
+  /* After the 10-minute window: report the payment for manual review. The request carries the
+     amount, name, phone and the order's own details to the owner's AynehPay app (POST
+     /api/pay/review); when it lines up with this order, the order flips to «در حال بررسی» so the
+     owner can confirm it and this page opens the panel. */
+  $('payReview').addEventListener('click', async () => {
+    const order = state.order;
+    if (!order || state.reviewed) return;
+    const btn = $('payReview');
+    btn.disabled = true;
+    try {
+      const name = (($('payName') && $('payName').value) || '').trim() || order.contact || order.salon || '';
+      const phone = (($('payPhone') && $('payPhone').value) || '').trim();
+      const info = [];
+      if (order.salon) info.push('سالن: ' + order.salon);
+      const sum = summaryOf(order);
+      if (sum) info.push(sum);
+      const r = await call('/api/pay/review', {ref: order.ref, amount: order.amount, name, phone, note: info.join(' · ')});
+      state.reviewed = true;
+      state.reviewNote = {text: r.matched
+        ? 'درخواست بررسی ثبت شد و با این سفارش پیوند خورد؛ پرداخت شما در حال بررسی است و به‌محض تأیید، همین صفحه پنل شما را باز می‌کند.'
+        : 'درخواست بررسی ثبت شد؛ مبلغ، نام و شمارهٔ شما برای ما ارسال شد و به‌زودی بررسی می‌کنیم.'};
+      track('order_review', order.ref);
+      /* A matched order now reads «در حال بررسی»: re-read it so the page says so at once. */
+      if (r.matched) { try { state.order = await call('/api/order/' + order.id); } catch {} }
+    } catch (e) {
+      state.reviewNote = {text: e.message || 'درخواست ارسال نشد؛ دوباره تلاش کنید.', err: true};
+    } finally {
+      btn.disabled = false;
+      drawState(state.order);
+    }
   });
 
   /* Coming back: ?order= (a top-up from the panel, or a shared link) or the order this

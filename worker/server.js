@@ -15,6 +15,7 @@ import {mainOrigin} from './hosts.js';
 const trialToken=req=>((req.headers.get('cookie')||'').match(/(?:^|;\s*)ayneh_trial=([a-f0-9]{48})/)||[])[1]||'';
 import {PLANS as PLANS_TABLE} from './prices.js';
 import {smsConfirm,newPairCode,redeemPairCode,orderDetails} from './paysms.js';
+import {submitReview,listReviews,resolveReview} from './payreview.js';
 import {createTestOrder} from './orders.js';
 import {createOrder,createPurchase,createPanelPurchase,createStaffPurchase,staffInfo,capacity,createTopup,createRenewal,customerOrder,setCoupon,confirmOrder,webhookConfirm,reopenOrder,rekeyOrder,closeExpired,cardSetting,saveCard,
  webhookKey,rotateWebhookKey,cardList,removeCard,smsSenders,panelLogin,panelSalon,panelLogout,panelDashboard,tickChecklist,ORDER_MINUTES,SERVICE_LABEL} from './orders.js';
@@ -319,7 +320,27 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
   must(expected&&same(String(given),expected),'اتصال باطل شده؛ دوباره با کد تازه وصل شوید',401);
   const rows=await all(db,"SELECT p.amount AS sms_amount,p.result,p.created_at AS sms_at,p.sample,o.* FROM pay_sms p LEFT JOIN orders o ON o.id=p.order_id ORDER BY p.created_at DESC LIMIT 60");
   const items=[];for(const r of rows){const d=r.ref?await orderDetails(r):{};items.push({amount:Math.round(Number(r.sms_amount||0)/10),result:r.result,at:r.sms_at,sample:r.sample||'',name:d.salon||d.buyer||'',label:d.service||'',...d});}
-  return J({items});
+  const reviews=await listReviews(db);
+  return J({items,reviews});
+ }
+ // A customer whose automatic confirmation did not land within the 10-minute window can report what
+ // they paid (amount, name, phone, note) so the owner reviews it in the AynehPay app. Public but
+ // rate-limited and honeypot-guarded; the owner is alerted with every detail.
+ if(path==='/api/pay/review'&&req.method==='POST'){
+  await limited(db,'review:'+clientIp(req),5,'درخواست‌های زیادی فرستاده‌اید؛ کمی بعد دوباره امتحان کنید');
+  const b=await req.json().catch(()=>({}));
+  if(String(b.website||'').trim())return J({ok:true}); // honeypot: bots fill it, people never see it
+  const r=await submitReview(db,env,{ref:b.ref,amount:b.amount,name:b.name,phone:b.phone,note:b.note});
+  return J(r);
+ }
+ // Owner marks a review request as handled (AynehPay app).
+ const reviewResolve=path.match(/^\/api\/pay\/review\/([a-f0-9-]{36})\/resolve$/);
+ if(reviewResolve&&req.method==='POST'){
+  const expected=await webhookKey(db);
+  const given=payToken(req,u);
+  must(expected&&same(String(given),expected),'اتصال باطل شده؛ دوباره با کد تازه وصل شوید',401);
+  await resolveReview(db,reviewResolve[1]);
+  return J({ok:true});
  }
  if(path==='/api/owner/app-code'&&req.method==='POST'){await owner(req,env);return J(await newPairCode(db));}
  if(path==='/api/owner/test-order'&&req.method==='POST'){await owner(req,env);const b=await req.json().catch(()=>({}));return J(await createTestOrder(db,env,b.amount,u.origin));}
@@ -408,7 +429,7 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
   if(b.remove){await removeCard(db,b.remove);return J({ok:true});}
   return J({ok:true,card:await saveCard(db,b.card,b.owner,b.sender)});}
  if(path==='/api/owner/orders'&&req.method==='GET'){await owner(req,env);
-  await closeExpired(db);
+  await closeExpired(db, env);
   const rows=await all(db,'SELECT id,ref,plan,kind,service,users,credits,amount,salon_name,contact_name,phone,city,status,receipt_note,confirmed_by,created_at,expires_at FROM orders ORDER BY created_at DESC LIMIT 100');
   // The console speaks Persian: plan name and a local-looking mobile, never a raw slug or +98.
   return J({orders:rows.map(r=>({...r,amount:Math.round(r.amount/10),

@@ -69,6 +69,16 @@ final class Store {
         return false;
     }
 
+    /** Does this text read like a bank deposit, regardless of which app posted it? Used so the app
+     *  understands a deposit whether it arrives as a Blu notification, another bank's notification,
+     *  or an SMS — the wording, not the package, decides. Mirrors worker/paysms.js parseDeposit. */
+    static boolean isDepositText(String text) {
+        if (text == null) return false;
+        String t = toLatin(text);
+        return t.contains("واریز") || t.contains("نشست") || t.contains("به حساب شما")
+            || t.matches("(?s).*\\+\\s*\\d[\\d,]*\\s*(ریال|تومان)?.*");
+    }
+
     static void setApps(Context c, org.json.JSONArray a) {
         if (a == null || a.length() == 0) return;
         StringBuilder b = new StringBuilder();
@@ -165,4 +175,65 @@ final class Store {
     }
 
     static synchronized void clear(Context c) { save(c, new ArrayList<>()); }
+
+    /* ---- customer review requests (surfaced from the site to the owner's app) ---- */
+
+    static synchronized void setReviews(Context c, org.json.JSONArray a) {
+        org.json.JSONArray out = new org.json.JSONArray();
+        for (int i = 0; i < a.length(); i++) { org.json.JSONObject o = a.optJSONObject(i); if (o != null) out.put(o); }
+        prefs(c).edit().putString("reviews", out.toString()).apply();
+        changed();
+    }
+
+    static List<JSONObject> reviews(Context c) {
+        List<JSONObject> out = new ArrayList<>();
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(prefs(c).getString("reviews", "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.getJSONObject(i));
+        } catch (org.json.JSONException ignored) { }
+        return out;
+    }
+
+    /* ---- re-scan the SMS inbox for bank deposits the live receiver missed ----
+       Covers a deposit SMS that arrived while the phone was offline, was delayed, or simply was
+       not caught by the broadcast receiver. The inbox keeps delivered SMS, so a periodic scan
+       (worker ScanJob, every 3 minutes) always re-checks every bank message. */
+    @SuppressWarnings("MissingPermission")
+    static int scanSmsInbox(Context c) {
+        if (c.checkSelfPermission(android.Manifest.permission.READ_SMS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            && c.checkSelfPermission(android.Manifest.permission.RECEIVE_SMS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return 0;
+        int added = 0;
+        android.database.Cursor cur = null;
+        try {
+            android.net.Uri u = android.net.Uri.parse("content://sms/inbox");
+            String[] proj = {"_id", "address", "body", "date"};
+            cur = c.getContentResolver().query(u, proj, null, null, "_id DESC");
+            if (cur == null) return 0;
+            SharedPreferences seen = c.getSharedPreferences("aynehpay_seen", Context.MODE_PRIVATE);
+            /* First pass after the permission arrives: the inbox holds the bank's whole history.
+               Forward only what can still confirm a payment (the last two days — a deposit that
+               arrived while the phone was off), mark the rest seen as the baseline, and from then
+               on every unseen bank message is forwarded, however late it is read. */
+            final boolean first = !seen.contains("sms_base");
+            if (first) seen.edit().putBoolean("sms_base", true).apply();
+            final long cutoff = first ? System.currentTimeMillis() - 48 * 3600000L : 0;
+            int n = 0;
+            while (cur.moveToNext() && n < 300) {
+                n++;
+                String sender = cur.getString(1) == null ? "" : cur.getString(1);
+                String body = cur.getString(2) == null ? "" : cur.getString(2);
+                /* Only the owner's bank numbers count (isDeposit checks sender + wording). */
+                if (!isDeposit(c, sender, body)) continue;
+                String key = "sms|" + toLatin(body).replaceAll("\\s+", " ").trim().hashCode();
+                if (seen.contains(key)) continue;
+                long at = cur.getLong(3);
+                if (at < cutoff) { seen.edit().putBoolean(key, true).apply(); continue; }
+                Store.add(c, body, at);
+                seen.edit().putBoolean(key, true).apply();
+                added++;
+            }
+        } catch (Exception ignored) { }
+        finally { if (cur != null) cur.close(); }
+        return added;
+    }
 }

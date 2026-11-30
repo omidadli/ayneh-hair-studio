@@ -92,7 +92,8 @@ public class MainActivity extends Activity {
         super.onResume();
         Store.setListener(this::render);
         render();
-        if (Store.paired(this)) { Sender.schedule(this); refreshConfig(); }
+        ScanJob.schedule(this); // auto-refresh: re-scan notifications + SMS inbox every 3 minutes
+        if (Store.paired(this)) { Sender.schedule(this); refreshConfig(); refreshReviews(); }
         if (listenerOn()) {
             try { NotificationListenerService.requestRebind(new ComponentName(this, BankNotifications.class)); } catch (Exception ignored) { }
         }
@@ -116,13 +117,14 @@ public class MainActivity extends Activity {
         root.removeAllViews();
         if (!Store.paired(this)) { pairScreen(); return; }
         boolean listen = listenerOn();
-        boolean sms = has(Manifest.permission.RECEIVE_SMS);
+        boolean sms = has(Manifest.permission.RECEIVE_SMS) || has(Manifest.permission.READ_SMS);
         boolean notes = Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS");
         boolean battery = batteryFree();
         hero(listen && battery);
         if (Store.authFailed(this)) authCard();
         if (!listen || !notes || !battery) setupCard(listen, sms, notes, battery);
         listSection();
+        reviewSection();
         footer();
     }
 
@@ -309,7 +311,7 @@ public class MainActivity extends Activity {
             c.addView(permRow(R.drawable.ic_bell, "اعلان روی گوشی", "با هر واریز تأییدشده یا نیازمند بررسی خبرتان می‌کند.", notes, v -> ask("android.permission.POST_NOTIFICATIONS")));
         c.addView(permRow(R.drawable.ic_battery, "همیشه روشن", "تا اندروید اپ را در پس‌زمینه نبندد. در شیائومی «Autostart» را هم روشن کنید.", battery, v -> askBattery()));
         if (!sms)
-            c.addView(permRow(R.drawable.ic_message, "پیامک بانک (اختیاری)", "فقط برای بانکی که واریز را با پیامک خبر می‌دهد.", false, v -> ask(Manifest.permission.RECEIVE_SMS)));
+            c.addView(permRow(R.drawable.ic_message, "پیامک بانک (برای بازخوانی واریزهای جا‌افتاده)", "برای خواندن پیامک‌های بلو و بازخوانی واریزهایی که دیر رسیدند یا گوشی خاموش بود.", false, v -> askSms()));
         root.addView(c, matchWrap(0, 0, 0, dp(14)));
     }
 
@@ -512,6 +514,83 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /* Pull the customer review requests the site forwarded (a payment the auto-confirm missed) and
+       show them here so the owner can review each one. */
+    private void refreshReviews() {
+        new Thread(() -> {
+            try {
+                Api.Result r = Api.post(Store.origin(this) + "/api/pay/history", Store.key(this), new JSONObject());
+                if (r.ok() && r.body != null && r.body.has("reviews")) {
+                    Store.setReviews(getApplicationContext(), r.body.optJSONArray("reviews"));
+                }
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
+    /* The customer review requests, newest first, for the owner to act on. */
+    private void reviewSection() {
+        List<JSONObject> rs = Store.reviews(this);
+        if (rs.isEmpty()) return;
+        LinearLayout h = vbox();
+        h.setPadding(0, dp(4), 0, dp(6));
+        h.addView(text("درخواست‌های بررسی مشتری", 19, INK, true));
+        root.addView(h, matchWrap(0, 0, 0, dp(12)));
+        for (JSONObject r : rs) root.addView(reviewCard(r), matchWrap(0, 0, 0, dp(12)));
+    }
+
+    private View reviewCard(JSONObject r) {
+        String name = r.optString("name");
+        String phone = r.optString("phone");
+        long rial = r.optLong("amount");
+        String note = r.optString("note");
+        String ref = r.optString("ref");
+        boolean open = "open".equals(r.optString("status", "open"));
+        LinearLayout c = card();
+        LinearLayout top = hbox();
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(iconCircle(open ? R.drawable.ic_user : R.drawable.ic_check, open ? WARN : ON_WASH, open ? WARN_BG : WASH));
+        LinearLayout mid = vbox();
+        mid.setPadding(dp(12), 0, dp(8), 0);
+        mid.addView(text(name.isEmpty() ? "مشتری" : name, 17, INK, true));
+        StringBuilder sub = new StringBuilder();
+        if (!phone.isEmpty()) sub.append(Fa.digits(phone));
+        if (rial > 0) { if (sub.length() > 0) sub.append("  ·  "); sub.append(Fa.money(rial / 10)).append(" تومان"); }
+        if (!ref.isEmpty()) { if (sub.length() > 0) sub.append("  ·  "); sub.append("کد ").append(ref); }
+        if (sub.length() > 0) mid.addView(text(sub.toString(), 13, MUTED, false));
+        top.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (open) {
+            View call = button("تماس", false, R.drawable.ic_phone, v -> {
+                if (!phone.isEmpty()) try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone))); } catch (Exception ignored) { }
+            });
+            top.addView(call);
+        }
+        c.addView(top);
+        if (!note.isEmpty()) { TextView nt = text(note, 13, SOFT, false); nt.setPadding(0, dp(10), 0, 0); c.addView(nt); }
+        if (open) {
+            View b = button("بررسی شد", true, 0, v -> resolveReview(r.optString("id")));
+            b.setAlpha(0.95f);
+            c.addView(b, matchWrap(0, dp(12), 0, 0));
+        }
+        return c;
+    }
+
+    /* Owner marks the request handled: tell the site so it leaves the open list everywhere. */
+    private void resolveReview(String id) {
+        if (id.isEmpty()) return;
+        new Thread(() -> {
+            try {
+                Api.Result r = Api.post(Store.origin(this) + "/api/pay/review/" + id + "/resolve", Store.key(this), new JSONObject());
+                if (r.ok()) {
+                    List<JSONObject> rs = Store.reviews(this);
+                    org.json.JSONArray a = new org.json.JSONArray();
+                    for (JSONObject x : rs) if (!x.optString("id").equals(id)) a.put(x);
+                    Store.setReviews(getApplicationContext(), a);
+                }
+            } catch (Exception ignored) { }
+        }).start();
+        Toast.makeText(this, "بررسی شد", Toast.LENGTH_SHORT).show();
+    }
+
     private void connect(String code) {
         if (busy) return;
         if (!code.matches("\\d{6}")) { pairError = "کد ۶ رقمی را کامل بنویسید."; render(); return; }
@@ -569,6 +648,23 @@ public class MainActivity extends Activity {
         }
         Store.markAsked(this, perm);
         requestPermissions(new String[]{perm}, REQ_PERMS);
+    }
+
+    /* Bank SMS: RECEIVE_SMS catches the live deposit, READ_SMS lets the 3-minute scan re-read the
+       inbox for deposits that arrived late or while the phone was offline. Ask for both at once. */
+    private void askSms() {
+        String[] perms = {Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS};
+        boolean need = false;
+        for (String p : perms) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need = true;
+        if (!need) return;
+        if (Store.askedBefore(this, "sms") && !shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS)) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                return;
+            } catch (Exception ignored) { }
+        }
+        Store.markAsked(this, "sms");
+        requestPermissions(perms, REQ_PERMS);
     }
 
     private boolean listenerOn() {

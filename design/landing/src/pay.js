@@ -425,7 +425,7 @@
       } catch {
         /* A dropped poll is not a failed payment; the next one will catch up. */
       }
-    }, 5000);
+    }, 2000);
   }
 
   /* ---------- wiring ---------- */

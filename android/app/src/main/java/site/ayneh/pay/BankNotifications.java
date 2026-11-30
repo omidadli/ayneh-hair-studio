@@ -25,7 +25,8 @@ public class BankNotifications extends NotificationListenerService {
             StatusBarNotification[] shown = getActiveNotifications();
             if (shown != null) for (StatusBarNotification sbn : shown) onNotificationPosted(sbn);
         } catch (Exception ignored) { }
-        /* Keep the periodic re-scan alive (auto-refresh every 3 minutes). */
+        /* Keep the foreground service + periodic re-scan alive (auto-refresh every 1 minute). */
+        KeepAliveService.start(this);
         ScanJob.schedule(this);
     }
 

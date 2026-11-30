@@ -18,7 +18,7 @@ import org.json.JSONObject;
  *  this reschedules itself as a one-off with a 3-minute delay — the same effect, no alarm clock. */
 public class ScanJob extends JobService {
     static final int SCAN_ID = 7403;
-    static final long INTERVAL_MS = 3 * 60 * 1000;
+    static final long INTERVAL_MS = 60 * 1000;
 
     /** Schedule the first pass; later passes reschedule themselves, so call this freely. */
     static void schedule(Context c) {
@@ -47,7 +47,8 @@ public class ScanJob extends JobService {
             /* Push whatever the scans queued; a failed batch is re-scheduled for the next run. */
             try { if (Sender.flush(c)) Sender.schedule(c); } catch (Exception ignored) { }
             refreshReviews(c);
-            schedule(c); // loop again in ~3 minutes
+            KeepAliveService.start(c);
+            schedule(c); // loop again in ~1 minute
             jobFinished(params, false);
         }).start();
         return true;
@@ -55,7 +56,7 @@ public class ScanJob extends JobService {
 
     /* Pull the customer review requests (a payment the auto-confirm missed) so the owner's list
        is fresh before the app is even opened — and ring when a new one arrives. */
-    private static void refreshReviews(Context c) {
+    static void refreshReviews(Context c) {
         try {
             if (!Store.paired(c)) return;
             Api.Result r = Api.post(Store.origin(c) + "/api/pay/history", Store.key(c), new JSONObject());

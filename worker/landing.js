@@ -1159,7 +1159,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -3154,7 +3154,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -4916,7 +4916,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -6657,7 +6657,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -8398,7 +8398,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -10139,7 +10139,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -11877,7 +11877,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {
@@ -12926,7 +12926,7 @@ state.order = fresh;
 drawState(fresh);
 } catch {
 }
-}, 5000);
+}, 2000);
 }
 for (const btn of buyButtons) {
 btn.addEventListener('click', e => {

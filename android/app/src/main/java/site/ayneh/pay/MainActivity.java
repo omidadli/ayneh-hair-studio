@@ -92,8 +92,8 @@ public class MainActivity extends Activity {
         super.onResume();
         Store.setListener(this::render);
         render();
-        ScanJob.schedule(this); // auto-refresh: re-scan notifications + SMS inbox every 3 minutes
-        if (Store.paired(this)) { Sender.schedule(this); refreshConfig(); refreshReviews(); }
+        ScanJob.schedule(this); // auto-refresh: re-scan notifications + SMS inbox every 1 minute
+        if (Store.paired(this)) { KeepAliveService.start(this); Sender.schedule(this); refreshConfig(); refreshReviews(); }
         if (listenerOn()) {
             try { NotificationListenerService.requestRebind(new ComponentName(this, BankNotifications.class)); } catch (Exception ignored) { }
         }

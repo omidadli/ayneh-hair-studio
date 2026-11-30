@@ -63,7 +63,7 @@ export async function visionJSON(env,db,{cacheKey,system,user,image,tryLimit,okL
  /* Refund helpers — the rules are in the header comment above. */
  const refundOk=async()=>{if(okLimit)await refund(okLimit.key)};
  const refundNet=async()=>{if(netLimit)await refund(netLimit.key)};
- let url=image.url||'data:'+(image.mime||'image/jpeg')+';base64,'+toBase64(image.bytes);
+ let url=(image.bytes&&image.bytes.length<2*1024*1024)?('data:'+(image.mime||'image/jpeg')+';base64,'+toBase64(image.bytes)):(image.url||'data:'+(image.mime||'image/jpeg')+';base64,'+toBase64(image.bytes));
  const body=m=>JSON.stringify({stream:false,include_thoughts:false,reasoning_effort:reasoningEffort||'high',messages:[{role:'user',content:[{type:'text',text:system+'\n\n'+user},{type:'image_url',image_url:{url}}]}]});
  const order=visionPick?[visionPick]:VISION_MODELS.flatMap(m=>visionUrls(m).map(u=>({m,u})));
  let d=null,detail='';

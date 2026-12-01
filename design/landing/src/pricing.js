@@ -71,8 +71,9 @@
 
   /* «قیمت هر عکس» row of the comparison: the cheapest per-image price on each path. */
   function drawCompare() {
-    const ci = root.querySelector('[data-cmp="images"]'), cs = root.querySelector('[data-cmp="sub"]');
-    const salonRow = root.querySelector('[data-cmp-salon]');
+    const scope = panel || root;
+    const ci = scope.querySelector('[data-cmp="images"]'), cs = scope.querySelector('[data-cmp="sub"]');
+    const salonRow = scope.querySelector('[data-cmp-salon]');
     if (salonRow) salonRow.hidden = current !== 'salon';
     const lines = current === 'salon' ? Object.keys(P.images || {}) : [current];
     const per = (packs) => Math.min(...lines.flatMap(l => Object.entries(packs(l)).map(([n, a]) => Math.floor(a / n))));
@@ -80,6 +81,23 @@
     if (ci) ci.textContent = 'از ' + money(per(l => P.images[l].packs)) + ' تا ' + money(hiImg);
     if (cs) cs.textContent = 'از ' + money(per(l => P.subPacks[l]));
   }
+
+  /* «مشاهده بیشتر» on subscription feature lists (options 3+) and «خرید اشتراک» jump CTA. */
+  root.querySelectorAll('.pr-more').forEach(btn => btn.addEventListener('click', () => {
+    const list = btn.previousElementSibling;
+    if (!list) return;
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    list.hidden = open;
+    btn.textContent = open ? 'مشاهده بیشتر' : 'بستن';
+  }));
+  root.querySelectorAll('[data-sub-jump]').forEach(btn => btn.addEventListener('click', () => {
+    const sub = (panel || root).querySelector('.pr-path--sub');
+    if (!sub) return;
+    sub.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const lead = sub.querySelector('.plan--lead .pr-buy') || sub.querySelector('.pr-buy');
+    lead?.focus({preventScroll: true});
+  }));
 
   /* ---------- tabs ---------- */
   function show(key) {

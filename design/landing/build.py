@@ -730,11 +730,21 @@ def v2_images(line):
               + v2_buy('خرید', fa_int(1) + ' عکس ' + lab, p['single'], cls='btn btn--ghost', kind='images', line=line, count=1, single=p['single'], packs=json.dumps(p['packs']).replace('"', '&quot;'))
               + '</div>')
     return ('<div class="pr-path" data-path="images">'
-            '<div class="pr-path__head"><span class="pr-num" aria-hidden="true">۱</span><div>'
+            '<div class="pr-path__head"><span class="pr-num" aria-hidden="true">۲</span><div>'
             '<h2>فقط ساخت تصویر</h2>'
             '<p>بدون اشتراک: فقط ساخت تصویر «' + lab + '» روی عکس مشتری. صفحهٔ اختصاصی، ربات، نوبت‌دهی و گزارش ندارد. اعتبارش هیچ‌وقت منقضی نمی‌شود.</p>'
             '</div></div>'
             '<div class="plans pr-cards">' + ''.join(cards) + '</div>' + custom + '</div>')
+
+
+def v2_feats(visible, extra):
+    vis = ''.join('<li>' + TICK + '<span>' + x + '</span></li>' for x in visible)
+    more = ''
+    if extra:
+        ex = ''.join('<li>' + TICK + '<span>' + x + '</span></li>' for x in extra)
+        more = ('<ul class="pr-more__list" hidden>' + ex + '</ul>'
+                '<button type="button" class="pr-more" aria-expanded="false">مشاهده بیشتر</button>')
+    return '<div class="pr-feats"><ul>' + vis + '</ul>' + more + '</div>'
 
 
 def v2_sub(line):
@@ -748,15 +758,26 @@ def v2_sub(line):
     for n, total, name, each in opts:
         title = sub['name'] + ' + بستهٔ ' + fa_int(n) + ' عکس'
         top = n == max(packs)
+        visible = [
+            fa_int(n) + ' عکس + ' + fa_int(gift) + ' عکس هدیه (نصف مبلغ اشتراک)',
+            'سایت و لینک اختصاصی با ۴ قالب حرفه‌ای و نمونه‌کارها',
+        ]
+        extra = [
+            'ساخت تصویر «' + lab + '» روی عکس مشتری با قیمت مشترکان',
+            'درخواست مشتری در پنل مدیریت و ربات تلگرام',
+            'ثبت نوبت با پیام آمادهٔ تأیید و یادآوری در واتس‌اپ',
+            'گزارش عملکرد و آرشیو مشتریان با خروجی اکسل',
+            'پشتیبانی ویژه از داخل پنل',
+        ]
+        if top:
+            extra.append('<b>جذب مشتری و تبلیغات شما</b> به کاربران عادی آینه')
         cards.append(
             '<article class="plan pr-card' + (' plan--lead' if top else '') + '">'
             + ('<span class="plan__badge">' + CROWN + 'به‌صرفه‌تر برای کار زیاد</span>' if top else '')
             + '<h3>' + name + '</h3>'
             + '<div class="plan__price"><p class="plan__amount"><b>' + toman(total) + '</b> تومان</p>'
             + '<p class="pr-each">' + each + '</p></div>'
-            + '<ul><li>' + TICK + '<span>' + fa_int(n) + ' عکس + ' + fa_int(gift) + ' عکس هدیه (نصف مبلغ اشتراک)</span></li>'
-            + '<li>' + TICK + '<span>همهٔ امکانات پنل، یک ماه</span></li>'
-            + ('<li>' + TICK + '<span><b>جذب مشتری و تبلیغات شما</b> به کاربران عادی آینه</span></li>' if top else '') + '</ul>'
+            + v2_feats(visible, extra)
             + v2_buy('خرید', title, total, kind='sub', sub=sub['key'], pack=n)
             + '</article>')
     alone = ''.join(
@@ -765,7 +786,7 @@ def v2_sub(line):
         + v2_buy('خرید', 'بستهٔ ' + fa_int(n) + ' عکس ' + lab, a, kind='pack', line=line, pack=n) + '</article>'
         for n, a in sorted(packs.items()))
     return ('<div class="pr-path pr-path--sub" data-path="sub">'
-            '<div class="pr-path__head"><span class="pr-num" aria-hidden="true">۲</span><div>'
+            '<div class="pr-path__head"><span class="pr-num" aria-hidden="true">۱</span><div>'
             '<h2>اشتراک ماهانه</h2>'
             '<p>«' + sub['name'] + '» ماهی <b>' + toman(sub['amount']) + ' تومان</b>: همهٔ امکانات پنل برای «' + lab + '»، و عکس‌ها در بسته‌های مشترکان ارزان‌تر. هر چه بستهٔ بزرگ‌تر، هر عکس ارزان‌تر.</p>'
             '</div></div>'
@@ -784,15 +805,25 @@ def v2_salon():
     for x in salon_subs:
         sid = 'prPack-' + x['key']
         top = x is salon_subs[-1]
+        visible = [
+            'هر چهار خدمت: مدل مو، رنگ مو، ناخن و مژه',
+            fa_int(x['seats']) + ' کاربر با خود مدیر؛ لینک اختصاصی برای هر همکار',
+        ]
+        extra = [
+            toman(x['amount'] // 2) + ' تومان اعتبار تصویر هدیه (نصف مبلغ) برای هر خدمتی',
+            'سایت اختصاصی سالن (ساب‌دامین) با ۴ قالب حرفه‌ای و نمونه‌کارها',
+            'سقف اعتبار هر همکار و خرید اعتبار اضافه برایش',
+            'درخواست مشتری در پنل و ربات تلگرام + ثبت نوبت با پیام واتس‌اپ',
+            'گزارش عملکرد و آرشیو مشتریان با خروجی اکسل + پشتیبانی ویژه',
+        ]
+        if top:
+            extra.append('<b>جذب مشتری و تبلیغات شما</b> به کاربران عادی آینه')
         cards.append(
             '<article class="plan pr-card' + (' plan--lead' if top else '') + '">'
             + ('<span class="plan__badge">' + CROWN + 'بیشترین مشتری</span>' if top else '')
             + '<h3>' + SALON_TIERS[x['seats']] + '</h3><p class="pr-each">تا ' + fa_int(x['seats']) + ' نفر</p>'
             + '<div class="plan__price"><p class="plan__amount"><b>' + toman(x['amount']) + '</b> تومان</p><p class="pr-each">در ماه، برای کل سالن</p></div>'
-            + '<ul><li>' + TICK + '<span>هر چهار خدمت: مدل مو، رنگ مو، ناخن و مژه</span></li>'
-            + '<li>' + TICK + '<span>' + fa_int(x['seats']) + ' کاربر با خود مدیر؛ لینک اختصاصی برای هر همکار</span></li>'
-            + '<li>' + TICK + '<span>' + toman(x['amount'] // 2) + ' تومان اعتبار تصویر هدیه (نصف مبلغ) برای هر خدمتی</span></li>'
-            + ('<li>' + TICK + '<span><b>جذب مشتری و تبلیغات شما</b> به کاربران عادی آینه</span></li>' if top else '') + '</ul>'
+            + v2_feats(visible, extra)
             + '<label class="pr-pick" for="' + sid + '"><span>بستهٔ عکس همراه <small>اختیاری</small></span><select id="' + sid + '">' + pack_opts + '</select></label>'
             + v2_buy('خرید', x['name'], x['amount'], kind='sub', sub=x['key'], pack_select=sid)
             + '</article>')
@@ -800,18 +831,19 @@ def v2_salon():
         '<div class="pr-subscriber__row"><b>' + V2_LABEL[k] + '</b>' + ''.join(
             v2_buy(fa_int(n) + ' عکس · ' + toman(a), 'بستهٔ ' + fa_int(n) + ' عکس ' + V2_LABEL[k], a, cls='btn btn--ghost btn--sm', kind='pack', line=k, pack=n)
             for n, a in sorted(SUB_PACKS[k].items())) + '</div>' for k in LINE_ORDER)
-    path1 = ('<div class="pr-path" data-path="images"><div class="pr-path__head"><span class="pr-num" aria-hidden="true">۱</span><div>'
+    path1 = ('<div class="pr-path" data-path="images"><div class="pr-path__head"><span class="pr-num" aria-hidden="true">۲</span><div>'
              '<h2>فقط ساخت تصویر</h2><p>بدون اشتراک، برای هر خدمت جدا. خدمت را انتخاب کنید تا بسته‌هایش را ببینید:</p></div></div>'
              '<div class="pr-goto">' + ''.join('<button type="button" class="btn btn--ghost btn--sm" data-goto="%s">%s <small>هر عکس از %s تومان</small></button>'
                                                % (k, V2_LABEL[k], toman(min(a_ // n for n, a_ in IMAGE_PRICES[k]['packs'].items()))) for k in LINE_ORDER) + '</div></div>')
-    return (path1 + '<div class="pr-path pr-path--sub" data-path="sub">'
-            '<div class="pr-path__head"><span class="pr-num" aria-hidden="true">۲</span><div>'
+    return ('<div class="pr-path pr-path--sub" data-path="sub">'
+            '<div class="pr-path__head"><span class="pr-num" aria-hidden="true">۱</span><div>'
             '<h2>اشتراک ماهانهٔ آرایشگاه</h2>'
             '<p>همهٔ امکانات پنل برای هر چهار خدمت و کل تیم. عکس‌ها را برای هر خدمت جدا، با قیمت مشترکان می‌خرید.</p>'
             '</div></div>'
             '<div class="pr-subscriber" data-subscriber="all" hidden><p class="pr-subscriber__note">اشتراک شما فعال است؛ بستهٔ عکس هر خدمت را جدا بخرید:</p>' + alone + '</div>'
             '<div class="plans pr-cards">' + ''.join(cards) + '</div>'
-            '<p class="pr-fine">تمدید خودکار ندارد.</p></div>')
+            '<p class="pr-fine">تمدید خودکار ندارد.</p></div>'
+            + v2_compare() + path1)
 
 
 def v2_compare():
@@ -820,7 +852,8 @@ def v2_compare():
                       '<span class="pr-yes">' + TICK + '<span class="sr-only">دارد</span></span>' if b else '—') for f, a, b in V2_FEATURES)
     rows += ('<tr><th scope="row">قیمت هر عکس</th><td data-cmp="images">—</td><td class="is-lead" data-cmp="sub">—</td></tr>'
              '<tr data-cmp-salon hidden><th scope="row">همکاران</th><td>—</td><td class="is-lead">لینک اختصاصی برای هر همکار</td></tr>')
-    return ('<div class="pr-compare"><h2 class="pr-h">با اشتراک چه چیزی اضافه می‌گیرم؟</h2>'
+    return ('<div class="pr-compare"><div class="pr-compare__head"><h2 class="pr-h">با اشتراک چه چیزی اضافه می‌گیرم؟</h2>'
+            '<button type="button" class="btn pr-compare__cta" data-sub-jump>خرید اشتراک</button></div>'
             '<div class="pcompare"><table><caption class="sr-only">مقایسهٔ فقط ساخت تصویر و اشتراک ماهانه</caption>'
             '<thead><tr><th scope="col"></th><th scope="col">فقط ساخت تصویر</th><th scope="col" class="is-lead">اشتراک ماهانه</th></tr></thead>'
             '<tbody>' + rows + '</tbody></table></div></div>')
@@ -838,7 +871,7 @@ def pricing_main():
     tabs = ''.join('<button type="button" role="tab" id="prtab-%s" data-ptab="%s" aria-controls="prpanel-%s" aria-selected="%s" tabindex="%s">%s</button>'
                    % (k, k, k, 'true' if k == 'hair' else 'false', '0' if k == 'hair' else '-1', V2_LABEL[k]) for k in V2_TABS)
     panels = ''.join('<div class="pr-panel" id="prpanel-%s" role="tabpanel" aria-labelledby="prtab-%s" data-panel="%s"%s>%s</div>'
-                     % (k, k, k, '' if k == 'hair' else ' hidden', (v2_images(k) + v2_sub(k)) if k != 'salon' else v2_salon()) for k in V2_TABS)
+                     % (k, k, k, '' if k == 'hair' else ' hidden', (v2_sub(k) + v2_compare() + v2_images(k)) if k != 'salon' else v2_salon()) for k in V2_TABS)
     data = {'images': IMAGE_PRICES, 'subs': {x['line']: x['amount'] for x in SUBS if x['line'] != 'all'}, 'subPacks': SUB_PACKS}
     how = ('<div class="plan-how"><h3>بعد از پرداخت چی می‌شه؟</h3><ol>'
            '<li><span>۱</span><div><b>کارت‌به‌کارت می‌کنید</b><p>مبلغ و شمارهٔ کارت همین‌جا نشون داده می‌شه و ۱۰ دقیقه برای واریز وقت دارید.</p></div></li>'
@@ -865,7 +898,7 @@ def pricing_main():
             '<p class="pr-signup__note">با ثبت‌نام، تماس از طرف آینه را می‌پذیرید. خرید بعدی هم روی همین شماره فعال می‌شود.</p>'
             '</form></div>'
             '<div class="ptabs pr-tabs"><p class="ptabs__q" id="prQ">خدمت شما کدومه؟</p><div class="ptabs__row" role="tablist" aria-labelledby="prQ">' + tabs + '</div></div>'
-            + panels + v2_compare() + CALC + how
+            + panels + CALC + how
             + '<script>window.__PR=' + json.dumps(data, separators=(',', ':')) + ';</script>'
             + '</div>\n</section>\n')
 

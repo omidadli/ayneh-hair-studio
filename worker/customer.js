@@ -1486,9 +1486,9 @@ function studioFooter(){
    el('div',{class:'sf-col'},[
     el('h3',{text:'پشتیبانی'}),
     el('ul',{},[
-     el('li',{},[el('a',{href:'tel:09933773515',dir:'ltr',text:'0993 377 3515'})]),
-     el('li',{},[el('a',{href:'https://t.me/+989933773515',target:'_blank',rel:'noopener',text:'پشتیبانی تلگرام'})]),
-     el('li',{},[el('a',{href:'https://wa.me/989933773515',target:'_blank',rel:'noopener',text:'پشتیبانی واتس‌اپ'})])
+     el('li',{},[el('a',{href:'tel:09921125835',dir:'ltr',text:'0992 112 5835'})]),
+     el('li',{},[el('a',{href:'https://wa.me/989921125835',target:'_blank',rel:'noopener',text:'پشتیبانی واتس‌اپ بیزینس'})]),
+     el('li',{},[el('a',{href:'https://ble.ir/ayneh_salon',target:'_blank',rel:'noopener',text:'پشتیبانی بله'})])
     ])
    ])
   ]),

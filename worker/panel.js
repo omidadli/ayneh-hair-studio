@@ -2,7 +2,7 @@
 // project team; this is the salon's own door: enter the access key once, then see the page
 // link, what is still missing, the last requests and the first portfolio items.
 import {baseCSS, markSVG} from './design.js';
-import {SUPPORT_TEL, SUPPORT_FA, SUPPORT_TELEGRAM, SUPPORT_WHATSAPP} from './support.js';
+import {SUPPORT_TEL, SUPPORT_FA, SUPPORT_WHATSAPP, SUPPORT_BALE} from './support.js';
 
 const css = String.raw`
 .pn{max-width:1080px;margin:0 auto;padding:16px 16px 56px}
@@ -154,7 +154,7 @@ function gate(msg){
    h('p','با نام کاربری و رمز عبوری که بعد از خرید گرفتید وارد شوید (یا با کلید دسترسی AY).'),
    el('div',{class:'pn-tabs',role:'tablist'},[tabP,tabK]),
    passWrap,keyWrap,go,err,
-   el('p',{class:'pn-note'},['اطلاعات ورود را فراموش کرده‌اید؟ با پشتیبانی آینه تماس بگیرید: ',el('a',{href:'tel:'+SUPPORT_TEL,dir:'ltr',text:SUPPORT_FA}),' · ',el('a',{href:SUPPORT_TELEGRAM,target:'_blank',rel:'noopener',text:'تلگرام'}),' · ',el('a',{href:SUPPORT_WHATSAPP,target:'_blank',rel:'noopener',text:'واتس‌اپ'})])
+   el('p',{class:'pn-note'},['اطلاعات ورود را فراموش کرده‌اید؟ با پشتیبانی آینه تماس بگیرید: ',el('a',{href:'tel:'+SUPPORT_TEL,dir:'ltr',text:SUPPORT_FA}),' · ',el('a',{href:SUPPORT_WHATSAPP,target:'_blank',rel:'noopener',text:'واتس‌اپ بیزینس'}),' · ',el('a',{href:SUPPORT_BALE,target:'_blank',rel:'noopener',text:'بله'})])
   ]),
   msg?el('p',{class:'pn-who',text:msg}):null
  ]));
@@ -607,4 +607,4 @@ const boot = String.raw`
 
 export const panelHTML = String.raw`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fcf3eb"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><title>پنل سالن | آینه</title><style>__CSS__</style></head><body class="admin-body"><main id="app"><div class="pn" style="padding:40px 16px;color:#6B7A78">در حال باز کردن…</div></main><script>__JS__</script></body></html>`
   .replace('__CSS__', () => baseCSS + css)
-  .replace('__JS__', () => `var MARK=${JSON.stringify(markSVG)},SUPPORT_TEL=${JSON.stringify(SUPPORT_TEL)},SUPPORT_FA=${JSON.stringify(SUPPORT_FA)},SUPPORT_TELEGRAM=${JSON.stringify(SUPPORT_TELEGRAM)},SUPPORT_WHATSAPP=${JSON.stringify(SUPPORT_WHATSAPP)};` + lib + gate + dash + boot);
+  .replace('__JS__', () => `var MARK=${JSON.stringify(markSVG)},SUPPORT_TEL=${JSON.stringify(SUPPORT_TEL)},SUPPORT_FA=${JSON.stringify(SUPPORT_FA)},SUPPORT_WHATSAPP=${JSON.stringify(SUPPORT_WHATSAPP)},SUPPORT_BALE=${JSON.stringify(SUPPORT_BALE)};` + lib + gate + dash + boot);

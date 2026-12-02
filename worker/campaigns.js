@@ -12,6 +12,7 @@ export async function campaignReport(db, days = 30, now = Date.now()) {
   const from = days > 0 ? now - days * DAY : 0;
   const rows = {};
   const row = c => rows[c] || (rows[c] = {campaign: c, label: c ? (CITIES[c] || c) : 'بدون لینک', visits: 0, visitors: 0, signups: 0, checkouts: 0, unpaid: 0, paid: 0, revenue: 0, stylists: 0, salons: 0, images_only: 0, reservations: 0, lines: {}});
+  for (const c of ['thr', 'mhd', 'isf', 'shz', 'tbz']) row(c);
   for (const r of await all(db, "SELECT meta c, COUNT(*) n, COUNT(DISTINCT visitor) v FROM events_log WHERE kind='cvisit' AND created_at>=? GROUP BY meta", from)) { const x = row(r.c || ''); x.visits = Number(r.n); x.visitors = Number(r.v); }
   for (const r of await all(db, "SELECT campaign c, COUNT(*) n FROM trials WHERE created_at>=? GROUP BY campaign", from)) row(r.c || '').signups += Number(r.n);
   for (const r of await all(db, "SELECT campaign c, COUNT(*) n FROM reservations WHERE created_at>=? GROUP BY campaign", from)) row(r.c || '').reservations += Number(r.n);

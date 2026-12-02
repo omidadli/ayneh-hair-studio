@@ -496,7 +496,7 @@ function adsCard(){
    var funnel=[['بازدیدکنندهٔ یکتا',t.visitors],['ثبت‌نام رایگان',t.signups],['رسیده به کارت‌به‌کارت',t.checkouts],['خرید موفق',t.paid]];
    var max=Math.max(1,funnel[0][1]);
    var rows=d.campaigns.map(function(x){return el('tr',{},[el('td',{},[h('b',x.label),x.campaign?h('small',' /'+x.campaign):null]),el('td',{text:fa(x.visitors)}),el('td',{text:fa(x.signups)+' ('+pct(x.signups,x.visitors)+')'}),el('td',{text:fa(x.checkouts)}),el('td',{text:fa(x.unpaid)}),el('td',{text:fa(x.paid)+' ('+pct(x.paid,x.visitors)+')'}),el('td',{text:fa(x.stylists)+' / '+fa(x.salons)}),el('td',{text:fa(x.images_only)}),el('td',{text:fa(x.reservations)}),el('td',{text:fa(x.revenue)})])});
-   body.replaceChildren(
+   body.replaceChildren.apply(body,[
     el('div',{class:'ads__tiles'},[tile('بازدیدکنندهٔ یکتا',fa(t.visitors),fa(t.visits)+' بازدید'),tile('ثبت‌نام رایگان',fa(t.signups),pct(t.signups,t.visitors)+' از بازدید'),tile('رسیده به کارت‌به‌کارت',fa(t.checkouts)),tile('واریز نکردند',fa(t.unpaid),pct(t.unpaid,t.checkouts)+' از کارت‌به‌کارت'),tile('خرید موفق',fa(t.paid),pct(t.paid,t.checkouts)+' از کارت‌به‌کارت'),tile('فروش',fa(t.revenue)+' تومان'),tile('آرایشگر / سالن (خرید این دوره)',fa(t.stylists)+' / '+fa(t.salons)),tile('اشتراک فعال الان',fa(d.live.stylists)+' آرایشگر · '+fa(d.live.salons)+' سالن'),tile('درخواست رزرو جایگاه',fa(t.reservations))]),
     h('h3','قیف کل','sub'),
     el('div',{class:'ads__funnel'},funnel.map(function(f){return el('div',{class:'ads__bar'},[h('span',f[0]),el('span',{class:'ads__track'},[el('i',{style:'width:'+Math.max(2,Math.round(f[1]/max*100))+'%'})]),h('b',fa(f[1]))])})),
@@ -504,7 +504,7 @@ function adsCard(){
     h('h3','به تفکیک لینک (شهر)','sub'),
     el('div',{class:'ads__scroll'},[el('table',{class:'ads__table'},[el('thead',{},[el('tr',{},['لینک','بازدیدکننده','ثبت‌نام','کارت‌به‌کارت','واریز نکرده','خرید','آرایشگر / سالن','فقط عکس','رزرو جایگاه','فروش (تومان)'].map(function(x){return el('th',{text:x})}))]),el('tbody',{},rows.length?rows:[el('tr',{},[el('td',{colspan:'10',text:'هنوز بازدیدی ثبت نشده.'})])])])]),
     h('p','بازدید: هر مرورگر در هر روز یک بار. «رسیده به کارت‌به‌کارت» یعنی شمارهٔ کارت را دیده؛ «واریز نکرده» یعنی مهلتش تمام شد یا لغو کرد.','hint')
-   );
+   ].filter(Boolean));
   }).catch(function(e){body.replaceChildren(el('p',{class:'notice notice--warn',text:e.message}))});
  }
  // short links

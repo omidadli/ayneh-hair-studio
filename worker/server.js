@@ -13,6 +13,16 @@ import {smsReady,inviteReady,sendOtp} from './sms.js';
 import {createTrial,trialOf,trialLive,trialPublic,spendTrialImage,trialByToken,maskPhone,TRIAL_IMAGES} from './trial.js';
 import {mainOrigin} from './hosts.js';
 const trialToken=req=>((req.headers.get('cookie')||'').match(/(?:^|;\s*)ayneh_trial=([a-f0-9]{48})/)||[])[1]||'';
+function tehranRange(u){
+ const fs=u.searchParams.get('from')||'',ts=u.searchParams.get('to')||'';
+ const dayMs=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)?Date.parse(s+'T00:00:00+03:30'):NaN;
+ let f=dayMs(fs),t=dayMs(ts);
+ if(Number.isNaN(f)&&Number.isNaN(t))return {};
+ if(Number.isNaN(f))f=0;
+ if(Number.isNaN(t))t=Date.now()+1;else t+=86400000;
+ if(f>t){const tmp=f;f=t-86400000;t=tmp+86400000;}
+ return {from:f,to:t};
+}
 import {PLANS as PLANS_TABLE} from './prices.js';
 import {smsConfirm,newPairCode,redeemPairCode,orderDetails} from './paysms.js';
 import {submitReview,listReviews,resolveReview} from './payreview.js';
@@ -263,7 +273,8 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
   await run(db,"INSERT OR IGNORE INTO events_log(id,salon_id,visitor,kind,meta,created_at) VALUES(?,?,?,'cvisit',?,?)",'cv:'+c+':'+v+':'+day,'business',v,c,Date.now());
   return J({ok:true});
  }
- if(path==='/api/owner/campaigns'&&req.method==='GET'){await owner(req,env);const {campaignReport}=await import('./campaigns.js');return J(await campaignReport(db,Number(u.searchParams.get('days'))||0))}
+ if(path==='/api/owner/live'&&req.method==='GET'){await owner(req,env);const {liveStatus}=await import('./campaigns.js');return J(await liveStatus(db))}
+ if(path==='/api/owner/campaigns'&&req.method==='GET'){await owner(req,env);const {campaignReport}=await import('./campaigns.js');const r=tehranRange(u);return J(await campaignReport(db,{days:Number(u.searchParams.get('days'))||0,...r}))}
  /* Clarity and Google Analytics ids (business pages only; worker/index.js injects them). */
  if(path==='/api/owner/analytics'){await owner(req,env);
   if(req.method==='POST'){const b=await req.json().catch(()=>({}));const v={clarity:String(b.clarity||'').trim(),ga4:String(b.ga4||'').trim().toUpperCase(),main_clarity:String(b.main_clarity||'').trim(),main_ga4:String(b.main_ga4||'').trim().toUpperCase()};
@@ -440,7 +451,7 @@ export async function api(req,env){const u=new URL(req.url),path=u.pathname;must
  if(path==='/api/logout'&&req.method==='POST')return J({ok:true},200,{'Set-Cookie':clearCookie(u.protocol==='https:')});
  if(path==='/api/owner'&&req.method==='GET'){await owner(req,env);const rows=await all(db,"SELECT id,slug,name,profile,telegram_chat_id IS NOT NULL AS telegram,bale_chat_id IS NOT NULL AS bale,(SELECT count(*) FROM portfolio p WHERE p.salon_id=salons.id AND p.published=1) AS portfolio,(SELECT count(*) FROM leads l WHERE l.salon_id=salons.id) AS leads,(SELECT count(*) FROM team t WHERE t.salon_id=salons.id AND t.active=1) AS team,(SELECT count(*) FROM team t WHERE t.salon_id=salons.id AND t.active=1 AND (t.telegram_chat_id IS NOT NULL OR t.bale_chat_id IS NOT NULL)) AS team_linked,(SELECT count(*) FROM leads l WHERE l.salon_id=salons.id AND l.waiting=1) AS waiting,(SELECT count(*) FROM leads l WHERE l.salon_id=salons.id AND l.status='sent' AND l.salon_status='new' AND l.created_at<"+(Date.now()-86400000)+") AS overdue FROM salons ORDER BY created_at DESC");
   return J({salons:rows.map(r=>{const st=setupStatus(r);const {profile,...rest}=r;return {...rest,setup:{filled:st.filled.length,total:st.total,missing:st.missing}}}),alerts:{chats:(await all(db,'SELECT platform FROM owner_chats')).map(x=>x.platform)},activity:await all(db,'SELECT a.kind,a.level,a.text,a.created_at FROM activity a ORDER BY a.created_at DESC LIMIT 60'),bot:botInfo(env),image:!!env.KIE_API_KEY,sms:{otp:smsReady(env),invite:inviteReady(env)}});}
- if(path==='/api/owner/stats'&&req.method==='GET'){await owner(req,env);const days=[7,30,90].includes(Number(u.searchParams.get('days')))?Number(u.searchParams.get('days')):30;const slug=u.searchParams.get('salon')||'';let sid=null;if(slug){const x=await one(db,'SELECT id FROM salons WHERE slug=?',slug);must(x,'سالن پیدا نشد',404);sid=x.id}return J(await stats(db,{days,salonId:sid,styles}));}
+ if(path==='/api/owner/stats'&&req.method==='GET'){await owner(req,env);const days=[1,7,30,90].includes(Number(u.searchParams.get('days')))?Number(u.searchParams.get('days')):30;const r=tehranRange(u);const slug=u.searchParams.get('salon')||'';let sid=null;if(slug){const x=await one(db,'SELECT id FROM salons WHERE slug=?',slug);must(x,'سالن پیدا نشد',404);sid=x.id}return J(await stats(db,{days,...r,salonId:sid,styles}));}
  if(path==='/api/owner/referrals'&&req.method==='GET'){await owner(req,env);const slug=u.searchParams.get('salon')||'';let sid=null;if(slug){const x=await one(db,'SELECT id FROM salons WHERE slug=?',slug);must(x,'سالن پیدا نشد',404);sid=x.id}return J(await report(db,{salonId:sid}));}
  if(path==='/api/owner/alerts-link'&&req.method==='POST'){await owner(req,env);return J({links:await ownerLink(db,env)});}
  if(path==='/api/owner/alerts-unlink'&&req.method==='POST'){await owner(req,env);await run(db,'DELETE FROM owner_chats');return J({ok:true});}

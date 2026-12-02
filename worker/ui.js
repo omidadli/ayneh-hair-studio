@@ -117,7 +117,19 @@ main#app{max-width:1080px;margin:0 auto;padding:6px 20px 80px;min-height:70vh}
 .grid{display:grid;gap:16px}
 @media(min-width:900px){.grid--2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--surface);border:1px solid var(--line-2);border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(35,23,15,.05)}
-.ads{display:grid;gap:12px}.ads__periods{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.ads__tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.ads__tile{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-2,#faf7f2)}.ads__tile small{font-size:12px;color:var(--muted)}.ads__tile b{font-size:20px}.ads__tile span{font-size:11.5px;color:var(--muted)}.ads__funnel{display:grid;gap:6px}.ads__bar{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;align-items:center;gap:8px;font-size:13px}.ads__bar i{height:12px;border-radius:999px;background:linear-gradient(90deg,#0B4A3D,#13775E);display:block}.ads__bar b{text-align:left}.ads__track{display:block;min-width:0;overflow:hidden}.ads__scroll{overflow-x:auto}.ads__table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.ads__table th,.ads__table td{padding:8px;border-bottom:1px solid var(--line-2);text-align:right;white-space:nowrap}.ads__table th{font-size:12px;color:var(--muted)}.ads__links summary{cursor:pointer;font-weight:700;padding:8px 0}.ads__chips{display:flex;flex-wrap:wrap;gap:6px}
+.ads{display:grid;gap:12px}.ads__periods{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}.ads__tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.ads__tile{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-2,#faf7f2)}.ads__tile small{font-size:12px;color:var(--muted)}.ads__tile b{font-size:20px}.ads__tile span{font-size:11.5px;color:var(--muted)}.ads__funnel{display:grid;gap:6px}.ads__bar{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;align-items:center;gap:8px;font-size:13px}.ads__bar i{height:12px;border-radius:999px;background:linear-gradient(90deg,#0B4A3D,#13775E);display:block}.ads__bar b{text-align:left}.ads__track{display:block;min-width:0;overflow:hidden}.ads__scroll{overflow-x:auto}.ads__table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.ads__table th,.ads__table td{padding:8px;border-bottom:1px solid var(--line-2);text-align:right;white-space:nowrap}.ads__table th{font-size:12px;color:var(--muted)}.ads__links summary{cursor:pointer;font-weight:700;padding:8px 0}.ads__chips{display:flex;flex-wrap:wrap;gap:6px}
+.range-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.range-bar label{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.range-bar input{width:118px;min-height:36px;padding:0 8px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font:inherit;font-size:12.5px;direction:ltr;text-align:center}
+.live__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.live__title{display:flex;align-items:center;gap:8px}
+.live__dot{width:10px;height:10px;border-radius:50%;background:var(--muted);display:inline-block}
+.live__dot.is-on{background:#12a150;box-shadow:0 0 0 0 rgba(18,161,80,.55);animation:livePulse 1.6s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(18,161,80,.55)}70%{box-shadow:0 0 0 8px rgba(18,161,80,0)}100%{box-shadow:0 0 0 0 rgba(18,161,80,0)}}
+.live__acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.live__feed{display:grid;gap:6px;max-height:260px;overflow:auto;margin-top:10px}
+.live__item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:13px}
+.live__item small{color:var(--muted);font-size:12px;white-space:nowrap}
 .card>h2{font-family:var(--display);font-weight:800;font-size:21px;margin-bottom:6px}
 .card>.lead{color:var(--muted);font-size:13.5px;line-height:1.9;margin-bottom:16px}
 .stack{display:grid;gap:16px}
@@ -256,14 +268,18 @@ function card(title,sub,body,table){return el('section',{class:'card dcard'},[h(
 function dashboard(salons){
  var root=el('section',{class:'dash','aria-label':'آمار'});
  var range=el('div',{class:'seg-ctl',role:'group','aria-label':'بازه'});
- [[7,'۷ روز'],[30,'۳۰ روز'],[90,'۹۰ روز']].forEach(function(o){range.append(el('button',{type:'button','aria-pressed':dashState.days===o[0]?'true':'false',text:o[1],onclick:function(){dashState.days=o[0];draw()}}))});
+ var dFrom=el('input',{type:'text',dir:'ltr',maxlength:'10',placeholder:'YYYY-MM-DD','aria-label':'از تاریخ'}),dTo=el('input',{type:'text',dir:'ltr',maxlength:'10',placeholder:'YYYY-MM-DD','aria-label':'تا تاریخ'});
+ var customFrom='',customTo='';
+ [[1,'امروز'],[7,'۷ روز'],[30,'۳۰ روز'],[90,'۹۰ روز']].forEach(function(o){range.append(el('button',{type:'button','aria-pressed':!customFrom&&!customTo&&dashState.days===o[0]?'true':'false',text:o[1],onclick:function(){customFrom='';customTo='';dFrom.value='';dTo.value='';dashState.days=o[0];draw()}}))});
+ var cRange=el('div',{class:'range-bar'},[el('label',{},['از:',dFrom]),el('label',{},['تا:',dTo]),el('button',{type:'button',class:'btn btn--sm btn--ghost',text:'اعمال بازه',onclick:function(){if(!dFrom.value&&!dTo.value)return;customFrom=dFrom.value;customTo=dTo.value;draw()}})]);
  var pick=el('select',{'aria-label':'سالن'},[el('option',{value:'',text:'همهٔ سالن‌ها'})].concat(salons.map(function(s){return el('option',{value:s.slug,text:s.name})})));pick.value=dashState.salon;pick.addEventListener('change',function(){dashState.salon=pick.value;draw()});
  var body=el('div',{class:'dash__body'},[el('div',{class:'loading',text:'در حال آوردن آمار…'})]);
- root.append(el('div',{class:'dash__filters'},[range,pick]),body);
+ root.append(el('div',{class:'dash__filters'},[range,cRange,pick]),body);
  function draw(){
-  Array.prototype.forEach.call(range.children,function(b,i){b.setAttribute('aria-pressed',[7,30,90][i]===dashState.days?'true':'false')});
+  Array.prototype.forEach.call(range.children,function(b,i){b.setAttribute('aria-pressed',!customFrom&&!customTo&&[1,7,30,90][i]===dashState.days?'true':'false')});
   body.classList.add('is-refreshing');
-  api('/api/owner/stats?days='+dashState.days+(dashState.salon?'&salon='+encodeURIComponent(dashState.salon):'')).then(function(d){body.classList.remove('is-refreshing');body.replaceChildren.apply(body,render(d));var slot=el('div',{class:'dgrid dgrid--1'},[el('div',{class:'loading',text:'در حال آوردن رفرال‌ها…'})]);body.append(slot);if(!dashState.salon)body.append(timingCard(dashState.days));return api('/api/owner/referrals'+(dashState.salon?'?salon='+encodeURIComponent(dashState.salon):'')).then(function(r){slot.replaceChildren.apply(slot,referrals(r))},function(e){slot.replaceChildren(el('p',{class:'notice notice--warn',text:e.message}))})}).catch(function(e){body.classList.remove('is-refreshing');body.replaceChildren(el('p',{class:'notice notice--warn',text:e.message}))});
+  var qs='days='+dashState.days+(customFrom?'&from='+encodeURIComponent(customFrom):'')+(customTo?'&to='+encodeURIComponent(customTo):'')+(dashState.salon?'&salon='+encodeURIComponent(dashState.salon):'');
+  api('/api/owner/stats?'+qs).then(function(d){body.classList.remove('is-refreshing');body.replaceChildren.apply(body,render(d));var slot=el('div',{class:'dgrid dgrid--1'},[el('div',{class:'loading',text:'در حال آوردن رفرال‌ها…'})]);body.append(slot);if(!dashState.salon)body.append(timingCard(dashState.days));return api('/api/owner/referrals'+(dashState.salon?'?salon='+encodeURIComponent(dashState.salon):'')).then(function(r){slot.replaceChildren.apply(slot,referrals(r))},function(e){slot.replaceChildren(el('p',{class:'notice notice--warn',text:e.message}))})}).catch(function(e){body.classList.remove('is-refreshing');body.replaceChildren(el('p',{class:'notice notice--warn',text:e.message}))});
  }
  function render(d){
   var k=d.kpi,p=d.prev,out=[];
@@ -478,20 +494,52 @@ function home(){return api('/api/owner').then(function(d){
   var prev=el('span',{class:'hint slug-preview'});si.closest('.field').append(prev);
   function show(){var v=si.value;prev.textContent=v?'صفحهٔ مشتری: '+location.host+'/s/'+v:''}
   si.addEventListener('input',function(){var c=si.value.toLowerCase().replace(/[\s_]+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/-+/g,'-');if(c!==si.value)si.value=c;show()});show()})();
- $('#app').replaceChildren(head,adsCard(),payCard(),activationCard(),dashboard(d.salons),el('h2',{class:'section-title',text:'سالن‌ها'}),el('div',{class:'grid grid--2'},[el('div',{class:'stack'},[list,create]),el('div',{class:'stack'},[alertsCard(d),botCard(d.bot),smsCard(d.sms||{}),imageCard(d.image)])]));
+ $('#app').replaceChildren(head,liveCard(),adsCard(),payCard(),activationCard(),dashboard(d.salons),el('h2',{class:'section-title',text:'سالن‌ها'}),el('div',{class:'grid grid--2'},[el('div',{class:'stack'},[list,create]),el('div',{class:'stack'},[alertsCard(d),botCard(d.bot),smsCard(d.sms||{}),imageCard(d.image)])]));
 })}
+/* «وضعیت لحظه‌ای»: live visitors, last-hour counts and real-time event feed (5s polling). */
+function liveCard(){
+ var live=true,timer=null,dot=el('span',{class:'live__dot is-on'}),stamp=h('small','در حال اتصال…','tiny muted');
+ var tiles=el('div',{class:'ads__tiles'}),feed=el('div',{class:'live__feed'});
+ var toggle=el('button',{type:'button',class:'btn btn--sm btn--primary',text:'زنده: روشن',onclick:function(){live=!live;dot.className='live__dot'+(live?' is-on':'');toggle.className='btn btn--sm '+(live?'btn--primary':'btn--ghost');toggle.textContent=live?'زنده: روشن':'زنده: خاموش';if(live)pull()}});
+ var refresh=el('button',{type:'button',class:'btn btn--sm btn--ghost',text:'بروزرسانی',onclick:function(){pull()}});
+ function tile(label,v,sub){return el('div',{class:'ads__tile'},[h('small',label),h('b',v),sub?h('span',sub):null])}
+ function ago(ms,now){var s=Math.max(0,Math.floor((now-ms)/1000));if(s<60)return fa(s)+' ثانیه پیش';var m=Math.floor(s/60);if(m<60)return fa(m)+' دقیقه پیش';return fa(Math.floor(m/60))+' ساعت پیش'}
+ function pull(){
+  api('/api/owner/live').then(function(d){
+   var a=d.active_15m||{total:0,business:0,studio:0},lh=d.last_hour||{visits:0,photos:0,simulations:0,checkouts:0,paid:0};
+   stamp.textContent='آخرین بروزرسانی: '+new Date(d.now).toLocaleTimeString('fa-IR');
+   tiles.replaceChildren(
+    tile('آنلاین (۱۵ دقیقه اخیر)',fa(a.total),'کسب‌وکار '+fa(a.business)+' · استودیو '+fa(a.studio)),
+    tile('بازدید یک ساعت اخیر',fa(lh.visits),fa(lh.photos)+' عکس · '+fa(lh.simulations)+' شبیه‌سازی'),
+    tile('سفارش یک ساعت اخیر',fa(lh.checkouts),fa(lh.paid)+' خرید موفق'),
+    tile('سفارش‌های باز الان',fa(d.open_orders||0))
+   );
+   var rows=(d.recent||[]).map(function(ev){return el('div',{class:'live__item'},[el('span',{},[h('b',ev.label),ev.detail?h('span',' — '+ev.detail,'muted'):null]),h('small',ago(ev.created_at,d.now))])});
+   feed.replaceChildren.apply(feed,rows.length?rows:[h('p','هنوز رویدادی ثبت نشده است؛ به محض ورود کاربر اینجا نمایش داده می‌شود.','tiny muted')]);
+  }).catch(function(e){stamp.textContent=e.message});
+ }
+ timer=setInterval(function(){if(live&&!document.hidden&&document.body.contains(tiles))pull();else if(!document.body.contains(tiles))clearInterval(timer)},5000);
+ pull();
+ return el('section',{class:'card'},[
+  el('div',{class:'live__head'},[el('div',{class:'live__title'},[dot,h('h2','وضعیت لحظه‌ای')]),el('div',{class:'live__acts'},[stamp,toggle,refresh])]),
+  tiles,feed
+ ]);
+}
 /* «تبلیغات»: the campaign funnel per short link (worker/campaigns.js), at a glance. */
 function adsCard(){
- var body=el('div',{class:'ads'}),days=30;
+ var body=el('div',{class:'ads'}),days=30,cFrom='',cTo='';
  var CITY={thr:'تهران',mhd:'مشهد',isf:'اصفهان',shz:'شیراز',tbz:'تبریز',krj:'کرج',ahv:'اهواز',qom:'قم',ksh:'کرمانشاه',rsh:'رشت',krm:'کرمان',urm:'ارومیه',yzd:'یزد',hmd:'همدان',ard:'اردبیل',zhn:'زاهدان',arak:'اراک',bnd:'بندرعباس',snd:'سنندج',qzv:'قزوین',zjn:'زنجان',sar:'ساری',gor:'گرگان',bsh:'بوشهر',kish:'کیش',khr:'خرم‌آباد',smn:'سمنان',brj:'بجنورد',ilm:'ایلام',yas:'یاسوج',shk:'شهرکرد',bir:'بیرجند',amol:'آمل',kashan:'کاشان'};
  var LN={hair:'مدل مو',color:'رنگ مو',nails:'ناخن',lashes:'مژه',salon:'آرایشگاه'};
  var pct=function(a,b){return b?Math.round(a/b*100)+'٪':'—'};
- var periods=el('div',{class:'ads__periods'},[[7,'۷ روز'],[30,'۳۰ روز'],[90,'۹۰ روز'],[0,'همه']].map(function(p){var b=el('button',{type:'button',class:'btn btn--sm '+(p[0]===days?'btn--primary':'btn--ghost'),text:p[1],onclick:function(){days=p[0];load()}});return b}));
+ var dFrom=el('input',{type:'text',dir:'ltr',maxlength:'10',placeholder:'YYYY-MM-DD','aria-label':'از تاریخ'}),dTo=el('input',{type:'text',dir:'ltr',maxlength:'10',placeholder:'YYYY-MM-DD','aria-label':'تا تاریخ'});
+ var periods=el('div',{class:'ads__periods'},[[1,'امروز'],[7,'۷ روز'],[30,'۳۰ روز'],[90,'۹۰ روز'],[0,'همه']].map(function(p){return el('button',{type:'button',class:'btn btn--sm '+(!cFrom&&!cTo&&p[0]===days?'btn--primary':'btn--ghost'),text:p[1],onclick:function(){cFrom='';cTo='';dFrom.value='';dTo.value='';days=p[0];load()}})}));
+ var rangeBar=el('div',{class:'range-bar'},[el('label',{},['از:',dFrom]),el('label',{},['تا:',dTo]),el('button',{type:'button',class:'btn btn--sm btn--ghost',text:'اعمال بازه دلخواه',onclick:function(){if(!dFrom.value&&!dTo.value)return;cFrom=dFrom.value;cTo=dTo.value;load()}})]);
  function tile(label,v,sub){return el('div',{class:'ads__tile'},[h('small',label),h('b',v),sub?h('span',sub):null])}
  function load(){
-  periods.querySelectorAll('button').forEach(function(b,i){b.className='btn btn--sm '+([7,30,90,0][i]===days?'btn--primary':'btn--ghost')});
+  periods.querySelectorAll('button').forEach(function(b,i){b.className='btn btn--sm '+(!cFrom&&!cTo&&[1,7,30,90,0][i]===days?'btn--primary':'btn--ghost')});
   body.replaceChildren(h('p','در حال بارگذاری…','lead'));
-  api('/api/owner/campaigns?days='+days).then(function(d){
+  var qs='days='+days+(cFrom?'&from='+encodeURIComponent(cFrom):'')+(cTo?'&to='+encodeURIComponent(cTo):'');
+  api('/api/owner/campaigns?'+qs).then(function(d){
    var t=d.total;
    var funnel=[['بازدیدکنندهٔ یکتا',t.visitors],['ثبت‌نام رایگان',t.signups],['رسیده به کارت‌به‌کارت',t.checkouts],['خرید موفق',t.paid]];
    var max=Math.max(1,funnel[0][1]);
@@ -514,7 +562,7 @@ function adsCard(){
  api('/api/owner/analytics').then(function(v){cl.value=v.clarity||'';ga.value=v.ga4||'';mcl.value=v.main_clarity||'';mga.value=v.main_ga4||''}).catch(function(){});
  var an=el('details',{class:'ads__links'},[el('summary',{text:'Microsoft Clarity و Google Analytics'}),h('p','هر سایت جدا ثبت می‌شود و حداکثر یک دقیقه بعد فعال است. در سایت مشتری‌ها Clarity کل صفحه را پوشیده ضبط می‌کند تا عکس و چهرهٔ کسی ثبت نشود.','hint'),el('div',{class:'row'},[el('label',{class:'field'},[h('span','Clarity — سایت آرایشگرها (business)','lbl'),cl]),el('label',{class:'field'},[h('span','Analytics — سایت آرایشگرها','lbl'),ga]),el('label',{class:'field'},[h('span','Clarity — سایت مشتری‌ها','lbl'),mcl]),el('label',{class:'field'},[h('span','Analytics — سایت مشتری‌ها','lbl'),mga]),el('button',{class:'btn btn--primary btn--sm',type:'button',text:'ذخیره',onclick:act(function(){return api('/api/owner/analytics',{clarity:cl.value,ga4:ga.value,main_clarity:mcl.value,main_ga4:mga.value}).then(function(){msg.textContent='ذخیره شد ✓'})})}),msg])]);
  load();
- return el('section',{class:'card'},[h('h2','تبلیغات'),h('p','وضعیت کمپین‌ها: از بازدید تا خرید، به تفکیک لینک هر شهر.','lead'),periods,body,links,an]);
+ return el('section',{class:'card'},[h('h2','تبلیغات'),h('p','وضعیت کمپین‌ها: از بازدید تا خرید، به تفکیک لینک هر شهر.','lead'),periods,rangeBar,body,links,an]);
 }
 function smsCard(sms){
  var st=function(ok,on,off){return el('li',{class:ok?'on':'off'},[h('span',ok?'✓':'–','dot'),h('span',ok?on:off)])};

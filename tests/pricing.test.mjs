@@ -317,6 +317,17 @@ test('campaign tab: visits, signups, card-step orders, unpaid and paid are count
  const s=r.campaigns.find(x=>x.campaign==='shz');
  assert.equal(s.visitors,1,'one browser, one day');assert.equal(s.checkouts,2);assert.equal(s.paid,1);assert.equal(s.unpaid,1);assert.equal(s.salons,1);assert.equal(s.revenue>4000000,true);
  assert.equal((await call(e,'/api/owner/campaigns')).status,401);
+ assert.equal((await call(e,'/api/owner/live')).status,401);
+ const live=(await call(e,'/api/owner/live',undefined,OWNER)).data;
+ assert.equal(live.active_15m.business,1,'one live business visitor');
+ assert.ok(Array.isArray(live.recent)&&live.recent.length>=1,'live feed has recent events');
+ const today=new Date(Date.now()+12600000).toISOString().slice(0,10);
+ const custom=(await call(e,'/api/owner/campaigns?from='+today+'&to='+today,undefined,OWNER)).data;
+ assert.equal(custom.campaigns.find(x=>x.campaign==='shz').visitors,1,'custom date range matches today');
+ const old=(await call(e,'/api/owner/campaigns?from=2020-01-01&to=2020-01-02',undefined,OWNER)).data;
+ assert.equal(old.total.visitors,0,'empty past range has 0 visitors');
+ const stCustom=(await call(e,'/api/owner/stats?from='+today+'&to='+today,undefined,OWNER)).data;
+ assert.ok(stCustom.kpi&&Array.isArray(stCustom.daily),'stats supports custom date range');
  assert.equal((await call(e,'/api/owner/analytics',{clarity:'ab12cd34ef',ga4:'G-ABC123XYZ'},OWNER)).status,200);
  await new Promise(r=>setTimeout(r,10));
  const html=await (await app.fetch(new Request('https://business.ayneh-salon.site/pricing'),e)).text();
